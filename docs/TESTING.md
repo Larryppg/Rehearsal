@@ -8,7 +8,7 @@ M0/M1/M3 的核心为规则、状态机、图与约束算法，不训练模型�
 本地私有 `private/dataset/`（gitignore）存音频及授权；公开只放人工合成/获明确公开许可且脱敏的标注样例。标注 JSONL 示例：`{"session_id":"synthetic01","start_ms":1000,"end_ms":4000,"speaker_id":"a","segment_id":"s1","claim_id":"c1","coverage":"COVERED","transcript":"example","language":"en","scenario":"read","source":"SIMULATION"}`。真实标注由听者按时间段标身份/段/claim/否定与 gap；两人可抽查争议并保留 unknown。数据删除后指标报告可保留匿名汇总，不公开声纹/录音。
 
 ## 测试层级与目标命令
-当前文档包只提供 `python src/scripts/validate_bundle.py`（实际可运行），其余命令由 A01 及各任务建立，不代表已测试。
+A 主线已具备单元、集成、浏览器自动化和本地公开录音检查。实测范围见 [A 主线验证](A_VERIFICATION.md)。B 的评估 CLI 由 B 独立交付。
 ```sh
 # A01 安装 requirements/dev、npm ci、锁文件后
 python -m pytest src/tests/unit -q

@@ -89,12 +89,12 @@
 - 交付物: DB schema/迁移、存储与恢复；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A05, A15, A18。
 
-### [ ] A05 · HTTP/WS 多人房间与重连 
+### [x] A05 · HTTP/WS 多人房间与重连
 - Task ID: A05
 - Owner: A
 - Priority: P0
 - Stage: M1
-- Status: TODO
+- Status: DONE
 - Dependencies: A04,A15,A16
 - Objective: 多端接入且角色隔离。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/ARCHITECTURE.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
@@ -169,12 +169,12 @@
 - 交付物: LLM adapter、审核样例；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A08.1, A15.1。
 
-### [ ] A08 · 已审核压缩分支与内容保护 
+### [ ] A08 · 已审核压缩分支与内容保护
 - Task ID: A08
 - Owner: A
 - Priority: P0
 - Stage: M3
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A07,A12
 - Objective: 可供算法选择的真实压缩稿。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/UX_SPEC.md; product/README.md 对应功能。
@@ -214,7 +214,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M2
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A05,A20
 - Objective: 真实语音转录而非 mock。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/ARCHITECTURE.md；docs/DEPLOYMENT.md；docs/TESTING.md; product/README.md 对应功能。
@@ -234,7 +234,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M2
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A07,A09
 - Objective: 自动定位与证据独立。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
@@ -254,7 +254,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M2
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A10
 - Objective: 可靠交接并允许未知。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
@@ -274,7 +274,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M2
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A10,A11
 - Objective: 真实内容驱动预测。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/TESTING.md; product/README.md 对应功能。
@@ -289,12 +289,12 @@
 - 交付物: RateEstimator/EtaEstimator、数值测试；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A08, A13, A21, A16.2。
 
-### [ ] A13 · 约束求解和压缩选择 
+### [ ] A13 · 约束求解和压缩选择
 - Task ID: A13
 - Owner: A
 - Priority: P0
 - Stage: M3
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A08,A12
 - Objective: 在预算内最小信息损失。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
@@ -314,7 +314,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M3
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A13,A14.1
 - Objective: 让调度真实生效但不自动改稿。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/UX_SPEC.md; product/README.md 对应功能。
@@ -329,12 +329,12 @@
 - 交付物: 提案事务/API、同步测试；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A18, A21, A16.2, C10.2。
 
-### [ ] A14.1 · 手动预算草案与确认通路 
+### [x] A14.1 · 手动预算草案与确认通路
 - Task ID: A14.1
 - Owner: A
 - Priority: P0
 - Stage: M1
-- Status: TODO
+- Status: DONE
 - Dependencies: A05
 - Objective: 先打通人工调度。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -349,12 +349,12 @@
 - 交付物: 人工提案通路；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A14, A16.1。
 
-### [ ] A15 · 基础项目工作台 
+### [x] A15 · 基础项目工作台
 - Task ID: A15
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: IN_PROGRESS
+- Status: DONE
 - Dependencies: A04,A07
 - Objective: 单人可手工准备真实演讲。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -389,12 +389,12 @@
 - 交付物: 完整产品工作台；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: 阶段验收 / G6（如适用）。
 
-### [ ] A16 · 基础本机主控与成员视图 
+### [x] A16 · 基础本机主控与成员视图
 - Task ID: A16
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: TODO
+- Status: DONE
 - Dependencies: A15,A03
 - Objective: 单端完整手动运行。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md; product/README.md 对应功能。
@@ -414,7 +414,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M1
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A05,A14.1
 - Objective: 将本机基础视图联网。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
@@ -434,7 +434,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M3
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A16.1,A14,A12
 - Objective: 完整正式/排练操作闭环。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -449,12 +449,12 @@
 - 交付物: 基础实时控制 UI；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A18, A21。
 
-### [ ] A17 · 独立公开投影与手动翻页 
+### [x] A17 · 独立公开投影与手动翻页
 - Task ID: A17
 - Owner: A
 - Priority: P0
 - Stage: M1
-- Status: TODO
+- Status: DONE
 - Dependencies: A05
 - Objective: 真实角色隔离。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -494,7 +494,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M4
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A14,A16.2,A04
 - Objective: 完整事件证据闭环。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/TESTING.md；docs/UX_SPEC.md; product/README.md 对应功能。
@@ -509,12 +509,12 @@
 - 交付物: 复盘、导出、事件报告；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A21, C12.2。
 
-### [ ] A19 · 基础 provider 选择、feature flags 与回退 
+### [ ] A19 · 基础 provider 选择、feature flags 与回退
 - Task ID: A19
 - Owner: A
 - Priority: P0
 - Stage: M4
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A02,A09,A10,A11
 - Objective: 移除增强不影响主干。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/EXTENSIONS.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
@@ -529,12 +529,12 @@
 - 交付物: provider 注册、flags、回退测试；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A21, B07, C13。
 
-### [ ] A20 · 隐私、权限与同意 
+### [x] A20 · 隐私、权限与同意
 - Task ID: A20
 - Owner: A
 - Priority: P0
 - Stage: M2
-- Status: TODO
+- Status: DONE
 - Dependencies: A05
 - Objective: 采音前满足隐私安全。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/DEPLOYMENT.md；docs/FAILURE_POLICY.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -554,7 +554,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M4
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A18,A19,A20,A17,A16.2,A14,A13,A12,A05
 - Objective: 主导者独立真实完整 MVP。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/MVP.md；docs/TESTING.md；docs/DEPLOYMENT.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
@@ -577,7 +577,7 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: IN_PROGRESS
+- Status: TODO
 - Dependencies: A02
 - Objective: 离开主干独立评估。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/TESTING.md；docs/TEAM.md；docs/CONTRACTS.md; product/README.md 对应功能。

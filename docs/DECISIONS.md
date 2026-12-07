@@ -42,3 +42,11 @@
 ### D13 · 本地 ASR 上游预检（A09，待加载验证）
 
 Sherpa-ONNX 引擎与默认中英流式 Zipformer 权重分别标注 Apache-2.0。权重固定 HF 提交 98590b7ed6443e77b714204da2757d75e1a642f4；后续须校验下载、中文 Windows 目录实际加载、推理和延迟。无云音频/真实个人语料处理授权。 [上游权重](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20) · [引擎许可](https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE)
+
+### D14 · 基础语音和本地浏览器验证（A09/A19，已实现）
+
+本机 Sherpa-ONNX 2.0.3 使用固定 Hash 的中英 Zipformer。由浏览器原生 Web Audio 重采样至 16 kHz，AudioWorklet 使用 100 ms PCM 包，服务器用独立有界队列与角色权限处理。无模型或识别失败保留手动闭环。B/C 模块独立交付，基础路径依赖为零。
+
+### D15 · 公开录音和现场证据（A21，待实机）
+
+公开许可的 AISHELL-1 与 LibriSpeech 输入用于离线识别和虚拟麦克风技术验证。许可证、样本数、误差分母与测试方法见 [A 主线验证](A_VERIFICATION.md)。输出保留去内容的统计，原始录音与标注留在 Git 忽略的本地目录。物理设备、真实排练及 G2/G4/G5 门槛维持原定标准。

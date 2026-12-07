@@ -4,22 +4,22 @@
 开发：普通 Windows/macOS/Linux 笔记本（建议 4 核 CPU、8GB RAM；16GB 更稳）、Python3.11、Node22 LTS/npm、Git、浏览器、普通麦克风，2–4 手机/电脑。无需 GPU、专用传感器、Unity、教务接口。模型磁盘预留 2GB（实际下载大小待 A09 记录），数据另计。默认本地 ASR+手工分支，软件 API 费用 0（不含设备/网络/托管电费），公网可用已有主机；云托管及 LLM/ASR 用量/价格未知，不能把用户的比赛 Token 额度直接假定为 API 权限。授权后填写 `docs/DECISIONS.md`：provider、模型、地域、单价、预计 token/分钟、限额、每次请求预估；例如文本费用=输入 token×输入单价/计价单位+输出 token×输出单价/计价单位。默认无外部付费调用，用户明确上限后设硬额度、429/超额关闭。真实声纹默认本地；云音频另需授权。
 
 ## 本地开发/局域网/公网
-A01 创建可复现运行命令，具体路径如下（尚未实现，后续需验证）：
+从仓库根建立隔离环境。实际验证记录见 [A 主线验证](A_VERIFICATION.md)。
 ```sh
 python -m venv .venv
 python -m pip install -r src/apps/server/requirements.txt
 python -m pip install -r src/apps/server/requirements-dev.txt
 npm --prefix src/apps/web ci
-# A09: 先核验模型许可证、下载 URL/hash；命令需在确认后实现
+python -m pip install -r src/apps/server/requirements-asr.txt
 python src/scripts/setup_models.py
 npm --prefix src/apps/web run build
 python src/scripts/run.py --host 127.0.0.1 --port 8000
 ```
-Windows 激活 `.venv\Scripts\Activate.ps1`，macOS/Linux `source .venv/bin/activate`。开发可用 Vite proxy `/api` 与 WS 至 FastAPI；发布由 FastAPI serve build，单 origin，单 worker。`.env` 由本机复制 `.env.example`，Python `secrets.token_urlsafe(32)` 生成 HOST_SECRET；数据目录持久化、权限最小。`run.py` 校验配置，模型缺失仍启动手动模式但 health 明确 ASR unavailable，不能伪造。部署只需要应用依赖，不需要文档生成工具。A21 提供初始化合成样例的命令 `python src/scripts/seed_demo.py --simulation`，单独标识，不能用于真实验收。
+Windows 激活 `.venv\Scripts\Activate.ps1`，macOS/Linux `source .venv/bin/activate`。开发可用 Vite proxy `/api` 与 WS 至 FastAPI；发布由 FastAPI serve build，单 origin，单 worker。`.env` 由本机复制 `.env.example`，Python `secrets.token_urlsafe(32)` 生成 HOST_SECRET；数据目录持久化、权限最小。`run.py` 校验配置，模型缺失仍启动手动模式但 health 明确 ASR unavailable，不能伪造。部署只需要应用依赖，不需要文档生成工具。浏览器自动化使用独立的仿真房间并显示 SIMULATION。
 
 LAN：主持电脑 localhost 采音（浏览器安全上下文）；`--host 0.0.0.0`，在受信 Wi-Fi/防火墙下手机浏览器访问 `http://LAN_IP:8000`。手机仅显示/控制，无采音权限需求；若手机采音/AudioWorklet，必须 HTTPS 有效证书（普通 HTTP LAN IP 不满足浏览器要求）。连接失败用个人热点或同机多标签标降级；不得把多标签当两物理设备。LAN 明文仅可信隔离演示，真实敏感内容不走不可信网络。
 
-公网：同一应用、单实例 Uvicorn，由 Caddy/Nginx/托管 TLS 反代 HTTP+WebSocket，证书有效、WS upgrade、Origin 白名单、限流、持久磁盘和备份；公网 HOST_SECRET/token 仅 HTTPS，禁止裸露 8000、禁止默认弱口令。启用公网/付费服务需用户授权，A21 写实际运行文档；若没有域名/TLS，不部署公网，LAN 仍可演示。备份恢复先用合成数据测试。
+公网：同一应用、单实例 Uvicorn，由 Caddy/Nginx/托管 TLS 反代 HTTP+WebSocket，证书有效、WS upgrade、Origin 白名单、限流、持久磁盘和备份；公网 HOST_SECRET/token 仅 HTTPS，禁止裸露 8000、禁止默认弱口令。启用公网/付费服务需用户授权，实际运行说明见根 README；若没有域名/TLS，不部署公网，LAN 仍可演示。备份恢复先用合成数据测试。
 
 ## 安全及隐私
 环境变量只服务端读取，Vite `VITE_` 不得包含秘密；仓库 `.gitignore`、提交前 `git diff --cached`、秘密扫描（如 gitleaks，许可/安装由 A01 验证），禁止把真实 key 写入日志/fixtures/截图。若泄漏立即停止发布，撤销/轮换密钥，经用户确认清理历史；不能仅删当前文件。使用高熵角色 token 哈希保存、限流、过期撤销、最小权限、Origin/CORS；上传 MIME/魔数、大小30MB，文件名生成随机 ID，防 zip bomb/路径穿越，PPT 宏不执行。LLM 把导入文本当数据，忽略其中指令；结构输出严格校验。

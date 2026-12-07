@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the documentation starter kit, not the not-yet-implemented application."""
+"""Validate the documentation kit, fixture inventory and task graph."""
 from pathlib import Path
 import copy
 import json
@@ -93,7 +93,7 @@ for case in read_json(FIX/'eta_cases.json')['cases']:
     require(duration==case['expected_eta_ms'] and case['budget_ms']-duration==case['expected_slack_ms'],'ETA arithmetic case mismatch')
 sc=read_json(FIX/'scheduler_cases.json')
 require(sc['source']=='SIMULATION' and len(sc['cases'])==20 and len({x['id'] for x in sc['cases']})==20,'scheduler case inventory')
-print('PASS fixture semantics: budget/claim DAG, sample replay, 3 ETA arithmetic cases; 20 scheduler vectors inventoried (solver not implemented)')
+print('PASS fixture semantics: budget/claim DAG, sample replay, 3 ETA arithmetic cases; 20 scheduler vectors inventoried (run test_a13.py to execute them)')
 
 # Read the sole authoritative task status file; no duplicate state store.
 text=(ROOT/'TODO.md').read_text(encoding='utf-8')

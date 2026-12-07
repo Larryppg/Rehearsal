@@ -3,13 +3,15 @@ import os
 from uuid import uuid4
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from rehearsal_compiler import freeze_plan, prepare_draft, review_plan
-from rehearsal_core import require
+from rehearsal_core import Transition, require
 from src.packages.contracts import ERROR_HTTP, validate
 
 from .http_support import bearer, body, client_ip, fields
+from .media import stage_removal
+from .projection import view_for
 from .security import iso
 
 router = APIRouter()
@@ -36,7 +38,8 @@ async def login(request: Request):
             "FORBIDDEN", "正式部署的主持登录需要 HTTPS")
     credentials.limit("host", client_ip(request), 10)
     data = await body(request, "HostAuthRequest")
-    return validate("RoleToken", credentials.login(data["secret"]))
+    token = validate("RoleToken", credentials.login(data["secret"]))
+    return {key: token[key] for key in ("token", "expires_at")}
 
 
 @router.get("/projects")
@@ -143,16 +146,83 @@ async def create_session(request: Request):
 
 @router.get("/sessions/{room_id}/snapshot")
 async def snapshot(room_id: str, request: Request):
-    host(request)
-    rooms, _ = services(request)
-    return rooms.snapshot(room_id)
+    rooms, credentials = services(request)
+    actor = credentials.authenticate(bearer(request), room_id).actor
+    state = rooms.snapshot(room_id)
+    return view_for(state, plan_or_404(rooms.repo, state["plan_rev"]), actor)
 
 
 @router.post("/sessions/{room_id}/commands")
 async def command(room_id: str, request: Request):
-    actor = host(request)
-    rooms, _ = services(request)
+    rooms, credentials = services(request)
+    token = bearer(request)
+    credentials.authenticate(token, room_id)
     value = await body(request, "Command")
+    actor = credentials.authenticate(token, room_id).actor
     require(room_id == value["session_id"], "BAD_SCHEMA", "会话编号不匹配")
     result = rooms.command(value, actor)
     return JSONResponse(result, status_code=ERROR_HTTP[result["code"]])
+
+
+@router.post("/sessions/{room_id}/invites", status_code=201)
+async def invite(room_id: str, request: Request):
+    host(request)
+    value = await body(request, "InviteRequest")
+    rooms, credentials = services(request)
+    state = rooms.snapshot(room_id)
+    role, member = value["role"], value["member_id"]
+    require(role != "HOST", "FORBIDDEN", "邀请码不能授予主持权限")
+    require(member in state["budget_ms"] if role == "MEMBER" else member is None,
+            "CONSTRAINT_VIOLATION", "邀请码需要与角色匹配的成员")
+    return credentials.invite(room_id, role, member)
+
+
+@router.post("/sessions/{room_id}/join")
+async def join(room_id: str, request: Request):
+    rooms, credentials = services(request)
+    credentials.limit("join", client_ip(request))
+    data = await body(request, "JoinRequest")
+    return validate("RoleToken", credentials.join(room_id, data["code"]))
+
+
+@router.delete("/sessions/{room_id}/tokens/{actor_id}")
+async def revoke(room_id: str, actor_id: str, request: Request):
+    host(request)
+    rooms, credentials = services(request)
+    rooms.snapshot(room_id)
+    validate("Id", actor_id)
+    credentials.revoke(room_id, actor_id)
+    return {"revoked": True}
+
+
+@router.delete("/sessions/{room_id}/media")
+async def delete_media(room_id: str, request: Request):
+    actor = host(request)
+    data = fields(await body(request), confirmed=bool)
+    require(data["confirmed"], "CONSTRAINT_VIOLATION", "删除录音需要显式确认")
+    rooms, _ = services(request)
+    audio = request.app.state.audio
+    with rooms.lock:
+        at = rooms.now()
+        state = rooms.snapshot(room_id, at)
+        require(room_id not in audio.leases, "INVALID_STATE", "请先停止采音")
+        media_ids = [item["id"] for item in rooms.repo.media(room_id)]
+        change = Transition(state, actor.actor_id)
+        change.emit("privacy.redacted", reason="主持确认删除原始媒体", media_ids=media_ids)
+        with stage_removal(audio.media_root, room_id), rooms.repo.write():
+            rooms.repo.db.execute("DELETE FROM media WHERE session_id = ?", (room_id,))
+            rooms.repo.write_room(change.state, change.events)
+        rooms.publish_committed(change, at)
+    return {"deleted": media_ids}
+
+
+@router.get("/sessions/{room_id}/media/{media_id}")
+async def get_media(room_id: str, media_id: str, request: Request):
+    host(request)
+    rooms, _ = services(request)
+    rooms.snapshot(room_id)
+    item = next((item for item in rooms.repo.media(room_id) if item["id"] == media_id), None)
+    require(item and item["available"], "NOT_FOUND", "录音不可用")
+    path = request.app.state.audio.media_root / room_id / (item["id"] + ".wav")
+    require(path.is_file(), "NOT_FOUND", "录音不可用")
+    return FileResponse(path, media_type="audio/wav")

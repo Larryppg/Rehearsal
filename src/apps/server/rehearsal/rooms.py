@@ -1,16 +1,22 @@
 """Serialize room commands and persist every accepted batch before publishing."""
 from collections.abc import Callable
+from copy import deepcopy
+import os
 from threading import RLock
 from time import monotonic_ns
 from uuid import uuid4
 
 from rehearsal_core import (
-    Principal, Transition, advance, apply_event, authorize, check_revision, initialize, manual,
+    PENDING, Principal, Transition, advance, apply_event, authorize, check_revision, initialize, manual,
     record_result, require,
 )
+from rehearsal_eta import Estimator
+from rehearsal_perception import Perception
+from rehearsal_schedule import options_for, search
 from src.packages.contracts import ContractError, DOC, validate
 
 from .storage import Repository, encode
+from .proposals import available_segments, build_proposal, handle_proposal, publish_proposal
 
 
 class Rooms:
@@ -20,6 +26,11 @@ class Rooms:
         self.now = clock_ms or (lambda: monotonic_ns() // 1_000_000)
         self.anchors: dict[str, int] = {}
         self.publish: Callable[[list[DOC], DOC], None] = lambda events, state: None
+        self.notify: Callable[[str, str], None] = lambda room, text: None
+        self.perception: dict[str, Perception] = {}
+        self.tempo: dict[str, Estimator] = {}
+        self.final_ids: dict[str, set[str]] = {}
+        self.max_sessions = max(1, int(os.getenv("MAX_SESSIONS", "4")))
 
     def snapshot(self, room_id: str, at: int | None = None) -> DOC:
         with self.lock:
@@ -30,18 +41,40 @@ class Rooms:
 
     def create(self, plan: DOC, data: DOC, actor: Principal) -> DOC:
         with self.lock, self.repo.write():
+            count = self.repo.db.execute(
+                "SELECT COUNT(*) FROM sessions WHERE phase IN ('READY','RUNNING','PAUSED')",
+            ).fetchone()[0]
+            require(count < self.max_sessions, "RATE_LIMIT", "活跃会话已达上限，请结束不使用的会话")
             event = initialize(uuid4().hex, plan, data["mode"], data["source"], actor.actor_id)
             state = apply_event(None, event)
             self.repo.write_room(state, [event], new=True)
         return state
 
-    def _committed(self, transition: Transition, at: int) -> None:
+    def publish_committed(self, transition: Transition, at: int) -> None:
         state = transition.state
         if state["phase"] == "RUNNING":
             self.anchors[state["session_id"]] = at
         else:
             self.anchors.pop(state["session_id"], None)
         if transition.events:
+            room = state["session_id"]
+            listener = self.perception.get(room)
+            tracker = self.tempo.get(room)
+            for event in transition.events:
+                kind = event["type"]
+                if listener and (kind in {"session.phase", "audio.gap", "audio.consent_changed"}
+                                 or kind == "tracking.changed" and event["actor_id"] is not None):
+                    listener.reset()
+                if kind in {"speaker.changed", "cursor.changed"} and event["actor_id"] is not None:
+                    listener = self.perception.setdefault(room, Perception())
+                    listener.reset()
+                    listener.lock_until = state["elapsed_ms"] + 5000
+                if tracker and (kind == "audio.gap" or kind == "audio.consent_changed"):
+                    tracker.reset()
+            if state["phase"] in {"ENDED", "ABORTED"}:
+                self.perception.pop(room, None)
+                self.tempo.pop(room, None)
+                self.final_ids.pop(room, None)
             self.publish(transition.events, state)
 
     def command(self, command: DOC, actor: Principal) -> DOC:
@@ -80,11 +113,119 @@ class Rooms:
             with self.repo.write():
                 self.repo.write_room(transition.state, transition.events)
                 self.repo.add_command(command, result)
-            self._committed(transition, at)
+            self.publish_committed(transition, at)
             return result
 
     def apply_command(self, transition: Transition, plan: DOC, command: DOC, actor: Principal):
-        manual(transition, plan, command, actor)
+        action = command["action"]
+        if action.startswith("proposal."):
+            handle_proposal(transition, plan, action, command["payload"], actor, self.verify_auto)
+        elif action == "schedule.request":
+            self.propose(transition, plan, actor)
+        else:
+            manual(transition, plan, command, actor)
+
+    def verify_auto(self, plan: DOC, state: DOC, proposal: DOC) -> None:
+        tracker = self.tempo.get(state["session_id"])
+        require(tracker is not None and self.healthy_for_schedule(state),
+                "INVALID_STATE", "语音状态已经变化，请重新计算")
+        rows = self.cost_rows(plan, state, tracker)
+        costs = dict.fromkeys(state["budget_ms"], 0)
+        for row in rows:
+            allowed = [option for option in row if option.variant == proposal["selected_variants"][option.segment]]
+            require(bool(allowed), "CONSTRAINT_VIOLATION", "选中的分支已经不可用")
+            fastest = min(allowed, key=lambda option: option.milliseconds)
+            costs[fastest.member] += fastest.milliseconds
+        require(all(state["used_ms"][key] + costs[key] <= proposal["budget_ms"][key] for key in costs),
+                "CONSTRAINT_VIOLATION", "当前语速或剩余预算已变化，请重新计算")
+
+    @staticmethod
+    def healthy_for_schedule(state: DOC) -> bool:
+        return (state["phase"] == "RUNNING" and state["asr_state"] == "STREAMING"
+                and state["track_state"] not in {"UNCERTAIN", "OFF_SCRIPT"}
+                and state["identity_state"] == "ACTIVE")
+
+    def cost_rows(self, plan: DOC, state: DOC, tracker: Estimator):
+        def rate(member):
+            pace, _, _, _, pause = tracker.pace(member, state["elapsed_ms"], healthy=True)
+            return pace, pause
+        return options_for(plan, state, available_segments(plan, state), rate)
+
+    def propose(self, transition: Transition, plan: DOC, actor: Principal) -> None:
+        state = transition.state
+        room = state["session_id"]
+        tracker = self.tempo.get(room)
+        require(tracker is not None and self.healthy_for_schedule(state), "INVALID_STATE", "当前缺少有效的语音和跟稿状态")
+        estimates = tracker.evaluate(plan, state, available_segments(plan, state))
+        require(estimates[-1]["confidence"] != "LOW", "INVALID_STATE", "当前语音样本不足，稍后可重试")
+        rows = self.cost_rows(plan, state, tracker)
+        result = search(
+            rows, total_ms=plan["total_ms"], elapsed_ms=state["elapsed_ms"],
+            used=state["used_ms"], minimum={m["id"]: m["min_ms"] for m in plan["members"]},
+            target={m["id"]: m["target_ms"] for m in plan["members"]},
+            baseline=state["selected_variants"], required={c["id"] for c in plan["claims"] if c["mandatory"]},
+            covered={key for key, value in state["coverage"].items() if value["status"] == "COVERED"},
+            prerequisites={c["id"]: tuple(c["requires"]) for c in plan["claims"]},
+            compare_budget=state["budget_ms"],
+        )
+        if result.candidate is None:
+            hint = "预计超时，当前没有满足必讲与预算的方案" if result.complete else "调度搜索达到时间上限，尚未确认可行方案"
+            if result.min_required_ms is not None:
+                hint += f"。最短估计仍需 {(result.min_required_ms + 999) // 1000} 秒"
+            self.notify(room, hint)
+            return
+        candidate = result.candidate
+        selected = {**state["selected_variants"], **{option.segment: option.variant for option in candidate.options}}
+        faster = round(100 * max((option.acceleration - 1 for option in candidate.options), default=0))
+        text = "基于当前语速重算未来讲稿与预算"
+        if faster:
+            text += f"，部分段落建议在舒适语速内提速不超过 {faster}%"
+        if not result.complete:
+            text += "。已找到限时可行解"
+        if selected == state["selected_variants"] and candidate.budget == state["budget_ms"]:
+            self.notify(room, text if faster else "当前安排已可覆盖剩余讲稿")
+            return
+        proposal = build_proposal(state, plan, actor, selected, candidate.budget, candidate.reserve, text,
+                                  kind="AUTO", remaining=candidate.duration,
+                                  savings=max(0, estimates[-1]["remaining_ms"] - candidate.duration),
+                                  search_complete=result.complete)
+        publish_proposal(transition, proposal)
+
+    def observe(self, room: str, apply: Callable[[Transition], None]) -> None:
+        with self.lock:
+            at = self.now()
+            change = Transition(self.snapshot(room, at))
+            apply(change)
+            if change.events:
+                with self.repo.write():
+                    self.repo.write_room(change.state, change.events)
+                self.publish_committed(change, at)
+
+    def speech(self, room: str, chunk: DOC) -> None:
+        with self.lock:
+            at = self.now()
+            state = self.snapshot(room, at)
+            if state["phase"] != "RUNNING" or not state["audio_consent"] or chunk["kind"] != "final":
+                return
+            accepted = self.final_ids.setdefault(room, set())
+            if chunk["chunk_id"] in accepted:
+                return
+            plan = self.repo.plan(state["plan_rev"])
+            change = Transition(state)
+            perception = deepcopy(self.perception[room]) if room in self.perception else Perception()
+            tempo = deepcopy(self.tempo[room]) if room in self.tempo else Estimator()
+            perception.observe(change, plan, chunk)
+            event = next(event for event in change.events if event["type"] == "speech.final")
+            speaker = event["payload"]["confirmed_speaker"]
+            if speaker:
+                member = next(member for member in plan["members"] if member["id"] == speaker)
+                tempo.ingest(member, chunk)
+            with self.repo.write():
+                self.repo.write_room(change.state, change.events)
+            self.perception[room] = perception
+            self.tempo[room] = tempo
+            accepted.add(chunk["chunk_id"])
+            self.publish_committed(change, at)
 
     def checkpoint(self) -> None:
         with self.lock:
@@ -93,9 +234,34 @@ class Rooms:
                 state = self.snapshot(stored["session_id"], at)
                 transition = Transition(state)
                 transition.expire_proposal()
+                room = state["session_id"]
+                listener = self.perception.get(room)
+                timed_out = listener and listener.handoff_ms is not None and state["elapsed_ms"] - listener.handoff_ms >= 10000
+                if timed_out:
+                    transition.emit("identity.changed", identity_state="UNKNOWN", candidate_id=None,
+                                    reason="交接信号已超时，请确认发言人")
+                tracker = self.tempo.setdefault(room, Estimator())
+                if state["elapsed_ms"] - tracker.last_evaluation >= 2000:
+                    plan = self.repo.plan(state["plan_rev"])
+                    tracker.last_evaluation = state["elapsed_ms"]
+                    estimates = tracker.evaluate(plan, transition.state, available_segments(plan, transition.state))
+                    transition.emit("eta.updated", estimates=estimates)
+                    risk = tracker.check_risk(estimates[-1], state["elapsed_ms"])
+                    if risk == "clear":
+                        self.notify(room, "")
+                    elif risk == "warn":
+                        self.notify(room, "预计剩余讲稿可能超过团队预算")
+                        pending = transition.state["proposal"]
+                        if not pending or pending["status"] not in PENDING:
+                            try:
+                                self.propose(transition, plan, Principal("host", "HOST"))
+                            except ContractError:
+                                pass
                 with self.repo.write():
                     self.repo.write_room(transition.state, transition.events)
-                self._committed(transition, at)
+                if timed_out:
+                    listener.reset()
+                self.publish_committed(transition, at)
 
     def recover(self) -> None:
         with self.lock:

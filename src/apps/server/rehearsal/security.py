@@ -18,6 +18,10 @@ def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def member_actor(member_id: str) -> str:
+    return f"m-{digest(member_id)[:32]}"
+
+
 def iso(timestamp: int | None = None) -> str:
     return datetime.fromtimestamp(time() if timestamp is None else timestamp, timezone.utc).isoformat()
 
@@ -111,7 +115,7 @@ class Credentials:
             ).fetchone()
             require(row is not None, "UNAUTHENTICATED", "邀请码无效、已用或已过期")
             role, member = row
-            actor_id = f"m-{digest(member)[:32]}" if member else f"{role.lower()}-{secrets.token_hex(10)}"
+            actor_id = member_actor(member) if member else f"{role.lower()}-{secrets.token_hex(10)}"
             return self.issue(Principal(actor_id, role, member), room)
 
     def revoke(self, room: str, actor_id: str) -> None:

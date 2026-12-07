@@ -1,8 +1,6 @@
 import json
 
 from fastapi import Request
-from starlette.exceptions import HTTPException
-
 from rehearsal_core import require
 from src.packages.contracts import ContractError, DOC, validate
 
