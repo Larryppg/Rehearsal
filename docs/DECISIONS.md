@@ -34,3 +34,11 @@
 
 ## 后续 ADR 模板
 `ID / date / owner / task / status(proposed/accepted/rejected) / context / options / decision / evidence / consequences / rollback / approval (if needed)`。版本、阈值、provider、部署、模型许可/价格、接口变更都应记录。普通非核心视觉决定可不逐条 ADR；不得把建议写成已测试结果。
+
+### D12 · Windows 开发环境与隔离范围（A01/A02，已采用）
+
+实测 Python 3.13.2、Node 24.14.0、npm 11.9.0，保留 FastAPI、SQLite、React/Vite 原选型。脚本从显式仓库根读取配置并解析 src 命名空间；Linux CI 目标 Python 3.11 / Node 22。默认沙箱禁出站以及回环套接字，带审批运行安装与浏览器/服务集成测试。Git 仅在项目内初始化；子 Agent 使用不相交路径，避免外部 worktree。原始工程 zip 保留在项目内并由 Git 忽略。
+
+### D13 · 本地 ASR 上游预检（A09，待加载验证）
+
+Sherpa-ONNX 引擎与默认中英流式 Zipformer 权重分别标注 Apache-2.0。权重固定 HF 提交 98590b7ed6443e77b714204da2757d75e1a642f4；后续须校验下载、中文 Windows 目录实际加载、推理和延迟。无云音频/真实个人语料处理授权。 [上游权重](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20) · [引擎许可](https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE)

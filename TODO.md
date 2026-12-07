@@ -9,12 +9,12 @@
 
 ## A · 主干（独立 MVP）
 
-### [ ] A01 · 初始化仓库、环境与 CI 
+### [x] A01 · 初始化仓库、环境与 CI
 - Task ID: A01
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: IN_PROGRESS
+- Status: DONE
 - Dependencies: NONE
 - Objective: 建立可复现的空仓库启动路径。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/DEPLOYMENT.md；docs/TESTING.md; product/README.md 对应功能。
@@ -29,12 +29,12 @@
 - 交付物: 项目骨架、锁文件、CI、运行说明；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A02。
 
-### [ ] A02 · 冻结共享契约与 fixtures 
+### [x] A02 · 冻结共享契约与 fixtures
 - Task ID: A02
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: TODO
+- Status: DONE
 - Dependencies: A01
 - Objective: 让所有人能独立开发。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md；docs/TEAM.md; product/README.md 对应功能。
@@ -54,7 +54,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: TODO
+- Status: IN_PROGRESS
 - Dependencies: A02
 - Objective: 实现可重放的会话状态机。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md; product/README.md 对应功能。
@@ -134,7 +134,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: TODO
+- Status: IN_PROGRESS
 - Dependencies: A02
 - Objective: 无 AI Key 的合法计划生成。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。

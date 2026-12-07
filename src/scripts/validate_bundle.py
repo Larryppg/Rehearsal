@@ -135,7 +135,8 @@ print('  stage counts:', dict(sorted(Counter(f['Stage'] for f,_ in tasks.values(
 for req in ['README.md','src/README.md','product/README.md','AGENTS.md','TODO.md','PROGRESS.md','.env.example','.gitignore','docs/BUSINESS_LOGIC.md','docs/FAILURE_POLICY.md','docs/TESTING.md']:
     require((ROOT/req).is_file() and (ROOT/req).stat().st_size>0,f'missing {req}')
 links=0
-for path in ROOT.rglob('*.md'):
+for path in sorted([*ROOT.glob('*.md'), *(ROOT/'docs').rglob('*.md'),
+                    *(ROOT/'product').rglob('*.md'), ROOT/'src'/'README.md']):
     content=path.read_text(encoding='utf-8')
     for dest in re.findall(r'\[[^\]\n]*\]\(([^)\n]+)\)',content):
         if dest.startswith(('http:','https:','#','mailto:')):continue

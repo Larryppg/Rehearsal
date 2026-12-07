@@ -12,3 +12,10 @@
 ## 2026-12-07 · A01 领取
 
 已在项目目录解包并初始化 main。工程包校验通过（52 个定义、56 个任务）。A01 进入开发。感知子 Agent 正在只读预检 A09；未领取或提前实现未就绪任务。
+
+## 2026-12-07 · A01 / A02 验收，启动 A03 / A07
+
+- A01 DONE。Windows 11 x64、Python 3.13.2、Node 24.14.0、npm 11.9.0。隔离虚拟环境和 npm 锁文件完成；pip check、前端生产构建、FastAPI health/入口、Playwright Chromium 回环烟测均退出 0。常规沙箱阻塞注册表及 Windows asyncio 回环 socketpair，审批后本机测试成功。CI 配置以 Python 3.11 / Node 22 为基线，待 CI 实际运行。
+- A02 DONE。保留 1.0.0 schema，新增 Pydantic 适配及由 schema 生成的 TS 声明。Python→Node→Python 样例、负样例、错误码、类型生成一致性和文档包均通过。A01/A02 联合套件为 8 passed；无真实语音或多人设备证据。
+- A03 由 A 实现权威内核。A07 分配给 /root/experience，在计划编译器与对应单测路径独立开发。/root/perception 已完成 A09 只读预检，代码与数据均未更改；权重来源、许可及 Windows 路径风险已记录。
+- 目前只有服务端和浏览器入口，随后集成会话状态、持久化与工作台。
