@@ -1,8 +1,19 @@
+from contextlib import asynccontextmanager, suppress
+import asyncio
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
+
+from src.packages.contracts import ContractError, ERROR_HTTP
+
+from .api import router
+from .rooms import Rooms
+from .security import Credentials, origin_allowed
+from .storage import Repository
 
 VERSION = "0.1.0"
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
@@ -14,8 +25,8 @@ def install_web(app: FastAPI, dist: Path) -> None:
 
     @app.get("/{path:path}", include_in_schema=False, response_model=None)
     def web(path: str, request: Request):
-        if path.startswith("api/"):
-            return JSONResponse({"detail": "Not found"}, status_code=404)
+        if path == "api" or path.startswith("api/"):
+            raise ContractError("NOT_FOUND", "资源不存在")
         if not (dist / "index.html").is_file():
             return JSONResponse({"detail": "Build the web application first."}, status_code=503)
         requested = (dist / path).resolve()
@@ -23,15 +34,60 @@ def install_web(app: FastAPI, dist: Path) -> None:
             return FileResponse(requested)
         if "text/html" in request.headers.get("accept", "") or not path:
             return FileResponse(dist / "index.html")
-        return JSONResponse({"detail": "Not found"}, status_code=404)
+        raise ContractError("NOT_FOUND", "资源不存在")
 
 
-def create_app(dist: Path = WEB_DIST) -> FastAPI:
-    app = FastAPI(title="Rehearsal", version=VERSION)
+def create_app(dist: Path = WEB_DIST, data_path: Path | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app):
+        repo = Repository(data_path or Path(os.getenv("DATA_DIR", "data")) / "rehearsal.sqlite")
+        rooms = Rooms(repo)
+        rooms.recover()
+        app.state.rooms = rooms
+        app.state.credentials = Credentials(repo)
+
+        async def checkpoint():
+            while True:
+                await asyncio.sleep(1)
+                rooms.checkpoint()
+
+        ticker = asyncio.create_task(checkpoint())
+        try:
+            yield
+        finally:
+            ticker.cancel()
+            with suppress(asyncio.CancelledError):
+                await ticker
+            repo.close()
+
+    app = FastAPI(title="Rehearsal", version=VERSION, lifespan=lifespan)
+
+    @app.middleware("http")
+    async def protect_api(request: Request, call_next):
+        if request.url.path.startswith("/api/") and not origin_allowed(request.headers, request.url.scheme):
+            return JSONResponse({"code": "FORBIDDEN", "message": "来源不受信任"}, status_code=403)
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        else:
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @app.exception_handler(ContractError)
+    async def known_error(request, exc):
+        return JSONResponse({"code": exc.code, "message": str(exc)}, status_code=ERROR_HTTP[exc.code])
+
+    @app.exception_handler(HTTPException)
+    async def framework_error(request, exc):
+        if exc.status_code in {404, 405}:
+            return JSONResponse({"code": "NOT_FOUND", "message": "资源不存在"}, status_code=exc.status_code)
+        return JSONResponse({"code": "INTERNAL", "message": "请求失败"}, status_code=exc.status_code)
 
     @app.get("/api/v1/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "asr": "UNAVAILABLE", "version": VERSION}
 
+    app.include_router(router, prefix="/api/v1")
     install_web(app, dist)
     return app

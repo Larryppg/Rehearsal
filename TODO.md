@@ -49,12 +49,12 @@
 - 交付物: 版本化契约、类型、fixture、测试；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A03, A07, A19, B01, B02, B03, C01, C02, C03, C05, C06, C07, C08, C09, C10, C11, C12。
 
-### [ ] A03 · Session Core 权威 reducer 
+### [x] A03 · Session Core 权威 reducer
 - Task ID: A03
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: IN_PROGRESS
+- Status: DONE
 - Dependencies: A02
 - Objective: 实现可重放的会话状态机。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md; product/README.md 对应功能。
@@ -69,12 +69,12 @@
 - 交付物: Core、reducer 测试；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A04, A16。
 
-### [ ] A04 · 存储计划、会话、事件与媒体索引 
+### [x] A04 · 存储计划、会话、事件与媒体索引
 - Task ID: A04
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: TODO
+- Status: DONE
 - Dependencies: A03
 - Objective: 确保重启恢复真实历史。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/CONTRACTS.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
@@ -129,12 +129,12 @@
 - 交付物: 导入 adapter、样例和测试；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: A07.1, A15.1, A17.1。
 
-### [ ] A07 · 手动讲稿编译与审核冻结 
+### [x] A07 · 手动讲稿编译与审核冻结
 - Task ID: A07
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: IN_PROGRESS
+- Status: DONE
 - Dependencies: A02
 - Objective: 无 AI Key 的合法计划生成。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -354,7 +354,7 @@
 - Owner: A
 - Priority: P0
 - Stage: M0
-- Status: TODO
+- Status: IN_PROGRESS
 - Dependencies: A04,A07
 - Objective: 单人可手工准备真实演讲。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -577,7 +577,7 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: IN_PROGRESS
 - Dependencies: A02
 - Objective: 离开主干独立评估。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/TESTING.md；docs/TEAM.md；docs/CONTRACTS.md; product/README.md 对应功能。
