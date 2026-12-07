@@ -1,0 +1,4515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rehearsal.local/contracts/v1/schema.json",
+  "title": "Rehearsal wire types v1.0.0",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+    },
+    "Ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "Language": {
+      "type": "string",
+      "enum": [
+        "zh",
+        "en",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "Mode": {
+      "type": "string",
+      "enum": [
+        "REHEARSAL",
+        "LIVE"
+      ]
+    },
+    "Source": {
+      "type": "string",
+      "enum": [
+        "REAL",
+        "SIMULATION"
+      ]
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "HOST",
+        "MEMBER",
+        "DISPLAY",
+        "AUDIENCE"
+      ]
+    },
+    "Phase": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "READY",
+        "RUNNING",
+        "PAUSED",
+        "ENDED",
+        "ABORTED"
+      ]
+    },
+    "TrackState": {
+      "type": "string",
+      "enum": [
+        "MANUAL",
+        "TRACKING",
+        "UNCERTAIN",
+        "OFF_SCRIPT",
+        "RECOVER"
+      ]
+    },
+    "IdentityState": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "HANDOFF",
+        "VERIFY",
+        "UNKNOWN"
+      ]
+    },
+    "AsrState": {
+      "type": "string",
+      "enum": [
+        "INIT",
+        "READY",
+        "STREAMING",
+        "DEGRADED",
+        "UNAVAILABLE",
+        "STOPPED"
+      ]
+    },
+    "CoverageStatus": {
+      "type": "string",
+      "enum": [
+        "UNSEEN",
+        "PARTIAL",
+        "UNCERTAIN",
+        "COVERED"
+      ]
+    },
+    "ProposalStatus": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "PENDING",
+        "PARTIALLY_ACKED",
+        "APPLIED",
+        "REJECTED",
+        "EXPIRED",
+        "WITHDRAWN"
+      ]
+    },
+    "ProviderState": {
+      "type": "string",
+      "enum": [
+        "DISABLED",
+        "STARTING",
+        "READY",
+        "DEGRADED",
+        "FAILED"
+      ]
+    },
+    "ConnectionState": {
+      "type": "string",
+      "enum": [
+        "CONNECTING",
+        "ONLINE",
+        "STALE",
+        "OFFLINE",
+        "RECONNECTING"
+      ]
+    },
+    "Units": {
+      "type": "object",
+      "properties": {
+        "zh": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "en": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "zh",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "Pace": {
+      "type": "object",
+      "properties": {
+        "zh": {
+          "type": "number",
+          "minimum": 60,
+          "maximum": 400
+        },
+        "en": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 250
+        }
+      },
+      "required": [
+        "zh",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "Member": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "target_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "min_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "pace_prior": {
+          "$ref": "#/$defs/Pace"
+        },
+        "comfortable_max": {
+          "$ref": "#/$defs/Pace"
+        }
+      },
+      "required": [
+        "id",
+        "display_name",
+        "aliases",
+        "target_ms",
+        "min_ms",
+        "pace_prior",
+        "comfortable_max"
+      ],
+      "additionalProperties": false
+    },
+    "Slide": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "public_title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "asset_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "order",
+        "public_title",
+        "asset_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "critical_tokens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "mandatory",
+        "weight",
+        "requires",
+        "evidence_ref",
+        "critical_tokens"
+      ],
+      "additionalProperties": false
+    },
+    "Block": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "claim_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "units": {
+          "$ref": "#/$defs/Units"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "claim_id",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "Variant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "full",
+            "short",
+            "minimal",
+            "skip"
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transition": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "blocks",
+        "status",
+        "reviewed_by",
+        "reviewed_at",
+        "transition"
+      ],
+      "additionalProperties": false
+    },
+    "Segment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "speaker_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "slide_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Variant"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "id",
+        "order",
+        "speaker_id",
+        "slide_ids",
+        "claim_ids",
+        "variants"
+      ],
+      "additionalProperties": false
+    },
+    "Handoff": {
+      "type": "object",
+      "properties": {
+        "from_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "to_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "next_segment_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "from_id",
+        "to_id",
+        "anchors",
+        "next_segment_id"
+      ],
+      "additionalProperties": false
+    },
+    "PlanRevision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "project_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "total_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 14400000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "REVIEW",
+            "FROZEN"
+          ]
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slide"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "handoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Handoff"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "revision",
+        "language",
+        "total_ms",
+        "status",
+        "members",
+        "slides",
+        "segments",
+        "claims",
+        "handoffs"
+      ],
+      "additionalProperties": false
+    },
+    "CoverageRecord": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/CoverageStatus"
+        },
+        "evidence_chunk_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "status",
+        "evidence_chunk_ids",
+        "actor_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "TranscriptChunk": {
+      "type": "object",
+      "properties": {
+        "chunk_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "start_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "end_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20000
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "partial",
+            "final"
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "active_speech_ms": {
+          "$ref": "#/$defs/Ms"
+        }
+      },
+      "required": [
+        "chunk_id",
+        "source_id",
+        "epoch",
+        "start_ms",
+        "end_ms",
+        "text",
+        "language",
+        "kind",
+        "confidence",
+        "active_speech_ms"
+      ],
+      "additionalProperties": false
+    },
+    "Eta": {
+      "type": "object",
+      "properties": {
+        "member_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remaining_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "low_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "high_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "min_required_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "pace": {
+          "$ref": "#/$defs/Pace"
+        },
+        "slack_ms": {
+          "type": "integer",
+          "minimum": -14400000,
+          "maximum": 9007199254740991
+        },
+        "basis_state_rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "member_id",
+        "remaining_ms",
+        "low_ms",
+        "high_ms",
+        "min_required_ms",
+        "confidence",
+        "pace",
+        "slack_ms",
+        "basis_state_rev"
+      ],
+      "additionalProperties": false
+    },
+    "Proposal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "MANUAL_BUDGET"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/ProposalStatus"
+        },
+        "plan_rev": {
+          "$ref": "#/$defs/Id"
+        },
+        "basis_state_rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "created_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "expires_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "selected_variants": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "budget_ms": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Ms"
+          }
+        },
+        "reserve_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "affected_member_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "required_actor_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "acked_actor_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "savings_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "estimated_remaining_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "search_complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "plan_rev",
+        "basis_state_rev",
+        "created_ms",
+        "expires_ms",
+        "selected_variants",
+        "budget_ms",
+        "reserve_ms",
+        "affected_member_ids",
+        "required_actor_ids",
+        "acked_actor_ids",
+        "savings_ms",
+        "estimated_remaining_ms",
+        "explanation",
+        "search_complete"
+      ],
+      "additionalProperties": false
+    },
+    "ScheduleResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "FEASIBLE",
+            "INFEASIBLE",
+            "UNKNOWN"
+          ]
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Proposal"
+          },
+          "minItems": 0,
+          "maxItems": 2
+        },
+        "min_required_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "status",
+        "proposals",
+        "min_required_ms",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "SessionSnapshot": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "plan_rev": {
+          "$ref": "#/$defs/Id"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "state_rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elapsed_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "active_speaker": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity_state": {
+          "$ref": "#/$defs/IdentityState"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "track_state": {
+          "$ref": "#/$defs/TrackState"
+        },
+        "slide_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected_variants": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "budget_ms": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Ms"
+          }
+        },
+        "used_ms": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Ms"
+          }
+        },
+        "reserve_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "coverage": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CoverageRecord"
+          }
+        },
+        "started_segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proposal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asr_state": {
+          "$ref": "#/$defs/AsrState"
+        },
+        "record_audio": {
+          "type": "boolean"
+        },
+        "audio_consent": {
+          "type": "boolean"
+        },
+        "estimates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Eta"
+          }
+        },
+        "identity_candidate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "plan_rev",
+        "mode",
+        "source",
+        "phase",
+        "seq",
+        "state_rev",
+        "elapsed_ms",
+        "active_speaker",
+        "identity_state",
+        "cursor",
+        "track_state",
+        "slide_id",
+        "selected_variants",
+        "budget_ms",
+        "used_ms",
+        "reserve_ms",
+        "coverage",
+        "started_segments",
+        "proposal",
+        "asr_state",
+        "record_audio",
+        "audio_consent",
+        "estimates",
+        "identity_candidate"
+      ],
+      "additionalProperties": false
+    },
+    "Clock": {
+      "type": "object",
+      "properties": {
+        "elapsed_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "used_ms": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Ms"
+          }
+        }
+      },
+      "required": [
+        "elapsed_ms",
+        "used_ms"
+      ],
+      "additionalProperties": false
+    },
+    "Observation": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ALIGNMENT",
+            "IDENTITY",
+            "COVERAGE"
+          ]
+        },
+        "basis_state_rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "plan_rev": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "chunk_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "margin": {
+          "$ref": "#/$defs/Score"
+        },
+        "evidence_chunk_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "coverage_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoverageStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "provider_id",
+        "kind",
+        "basis_state_rev",
+        "plan_rev",
+        "epoch",
+        "chunk_id",
+        "candidate_id",
+        "score",
+        "margin",
+        "evidence_chunk_ids",
+        "reason",
+        "coverage_status"
+      ],
+      "additionalProperties": false
+    },
+    "AlignmentContext": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/PlanRevision"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/SessionSnapshot"
+        },
+        "recent_chunks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TranscriptChunk"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "plan",
+        "snapshot",
+        "recent_chunks"
+      ],
+      "additionalProperties": false
+    },
+    "MediaIndex": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "audio",
+            "video",
+            "screen"
+          ]
+        },
+        "start_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "end_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "asset_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "start_ms",
+        "end_ms",
+        "available",
+        "asset_ref"
+      ],
+      "additionalProperties": false
+    },
+    "ProviderMeta": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/ProviderState"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "contract_version",
+        "enabled",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "PublicView": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slide_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "public_slide": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "public_caption": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "phase",
+        "source",
+        "seq",
+        "elapsed_ms",
+        "slide_id",
+        "public_slide",
+        "public_caption"
+      ],
+      "additionalProperties": false
+    },
+    "MemberView": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "state_rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "elapsed_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "member_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "active_speaker": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity_state": {
+          "$ref": "#/$defs/IdentityState"
+        },
+        "track_state": {
+          "$ref": "#/$defs/TrackState"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "own_segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "own_selected_variants": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "own_coverage": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CoverageRecord"
+          }
+        },
+        "budget_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "used_ms": {
+          "$ref": "#/$defs/Ms"
+        },
+        "entry_eta_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "status": {
+                  "$ref": "#/$defs/ProposalStatus"
+                },
+                "basis_state_rev": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expires_ms": {
+                  "$ref": "#/$defs/Ms"
+                },
+                "own_budget_ms": {
+                  "$ref": "#/$defs/Ms"
+                },
+                "own_selected_variants": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "own_ack": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "basis_state_rev",
+                "expires_ms",
+                "own_budget_ms",
+                "own_selected_variants",
+                "own_ack"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Eta"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "phase",
+        "source",
+        "seq",
+        "state_rev",
+        "elapsed_ms",
+        "member_id",
+        "active_speaker",
+        "identity_state",
+        "track_state",
+        "cursor",
+        "own_segments",
+        "own_selected_variants",
+        "own_coverage",
+        "budget_ms",
+        "used_ms",
+        "entry_eta_ms",
+        "proposal",
+        "eta"
+      ],
+      "additionalProperties": false
+    },
+    "Command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "session.ready"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "session.start"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "speaker_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "segment_id": {
+                  "$ref": "#/$defs/Id"
+                }
+              },
+              "required": [
+                "speaker_id",
+                "segment_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "session.pause"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "session.resume"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "session.end"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "session.abort"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "speaker.set"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "speaker_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "speaker_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "speaker.request"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "speaker_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "speaker_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "cursor.set"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "segment_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "segment_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "coverage.set"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "claim_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "status": {
+                  "$ref": "#/$defs/CoverageStatus"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "claim_id",
+                "status",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "slide.set"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "slide_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "slide_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "tracking.set"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "MANUAL",
+                    "TRACKING"
+                  ]
+                }
+              },
+              "required": [
+                "mode"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "proposal.create"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "MANUAL_BUDGET"
+                },
+                "budget_ms": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Ms"
+                  }
+                },
+                "selected_variants": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "reserve_ms": {
+                  "$ref": "#/$defs/Ms"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "kind",
+                "budget_ms",
+                "selected_variants",
+                "reserve_ms",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "proposal.approve"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "proposal_id": {
+                  "$ref": "#/$defs/Id"
+                }
+              },
+              "required": [
+                "proposal_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "proposal.reject"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "proposal_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "proposal_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "proposal.withdraw"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "proposal_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "proposal_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "feedback.submit"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "slide_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "UNDERSTOOD",
+                    "QUESTION",
+                    "CONFUSED"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "slide_id",
+                "kind",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "audio.consent"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "record_audio": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "allowed",
+                "record_audio"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "const": "schedule.request"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command_id",
+            "session_id",
+            "actor_id",
+            "expected_state_rev",
+            "action",
+            "payload"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CommandResult": {
+      "type": "object",
+      "properties": {
+        "command_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "BAD_SCHEMA",
+            "UNAUTHENTICATED",
+            "FORBIDDEN",
+            "NOT_FOUND",
+            "REV_CONFLICT",
+            "DUPLICATE_CONFLICT",
+            "PROPOSAL_EXPIRED",
+            "INVALID_STATE",
+            "CONSTRAINT_VIOLATION",
+            "PAYLOAD_TOO_LARGE",
+            "RATE_LIMIT",
+            "PROVIDER_UNAVAILABLE",
+            "INTERNAL"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "current_state_rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "event_seq": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "command_id",
+        "ok",
+        "code",
+        "message",
+        "current_state_rev",
+        "event_seq"
+      ],
+      "additionalProperties": false
+    },
+    "EventEnvelope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "session.created"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "snapshot": {
+                  "$ref": "#/$defs/SessionSnapshot"
+                }
+              },
+              "required": [
+                "snapshot"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "session.phase"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "phase": {
+                  "$ref": "#/$defs/Phase"
+                },
+                "active_speaker": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cursor": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "started_segments": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 10000
+                }
+              },
+              "required": [
+                "phase",
+                "active_speaker",
+                "cursor",
+                "started_segments"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "speaker.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "speaker_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "identity_state": {
+                  "$ref": "#/$defs/IdentityState"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "evidence_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 10000
+                }
+              },
+              "required": [
+                "speaker_id",
+                "identity_state",
+                "reason",
+                "evidence_chunk_ids"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "identity.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "identity_state": {
+                  "$ref": "#/$defs/IdentityState"
+                },
+                "candidate_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "identity_state",
+                "candidate_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "cursor.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "segment_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "started_segments": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 10000
+                },
+                "track_state": {
+                  "$ref": "#/$defs/TrackState"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "evidence_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 10000
+                }
+              },
+              "required": [
+                "segment_id",
+                "started_segments",
+                "track_state",
+                "reason",
+                "evidence_chunk_ids"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "tracking.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "track_state": {
+                  "$ref": "#/$defs/TrackState"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "track_state",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "coverage.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "claim_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "record": {
+                  "$ref": "#/$defs/CoverageRecord"
+                }
+              },
+              "required": [
+                "claim_id",
+                "record"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "slide.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "slide_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "slide_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "proposal.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "proposal": {
+                  "$ref": "#/$defs/Proposal"
+                }
+              },
+              "required": [
+                "proposal"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "schedule.applied"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "proposal": {
+                  "$ref": "#/$defs/Proposal"
+                },
+                "selected_variants": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "budget_ms": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Ms"
+                  }
+                },
+                "reserve_ms": {
+                  "$ref": "#/$defs/Ms"
+                }
+              },
+              "required": [
+                "proposal",
+                "selected_variants",
+                "budget_ms",
+                "reserve_ms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "speech.final"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "chunk": {
+                  "$ref": "#/$defs/TranscriptChunk"
+                },
+                "confirmed_speaker": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "chunk",
+                "confirmed_speaker"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "eta.updated"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "estimates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Eta"
+                  },
+                  "minItems": 0,
+                  "maxItems": 10000
+                }
+              },
+              "required": [
+                "estimates"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "audio.gap"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "source_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "start_ms": {
+                  "$ref": "#/$defs/Ms"
+                },
+                "end_ms": {
+                  "$ref": "#/$defs/Ms"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_id",
+                "epoch",
+                "start_ms",
+                "end_ms",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "asr.changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "asr_state": {
+                  "$ref": "#/$defs/AsrState"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "asr_state",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "session.recovered"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "phase": {
+                  "const": "PAUSED"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "phase",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "feedback.added"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "slide_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "UNDERSTOOD",
+                    "QUESTION",
+                    "CONFUSED"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "slide_id",
+                "kind",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "speaker.requested"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "speaker_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "speaker_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "privacy.redacted"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "media_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 10000
+                }
+              },
+              "required": [
+                "reason",
+                "media_ids"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1.0.0"
+            },
+            "event_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_rev": {
+              "$ref": "#/$defs/Id"
+            },
+            "state_rev": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "clock": {
+              "$ref": "#/$defs/Clock"
+            },
+            "type": {
+              "const": "audio.consent_changed"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "boolean"
+                },
+                "record_audio": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "allowed",
+                "record_audio"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schema_version",
+            "event_id",
+            "session_id",
+            "seq",
+            "t_session_ms",
+            "actor_id",
+            "plan_rev",
+            "state_rev",
+            "source",
+            "clock",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RoleEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "event.redacted"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "required": [
+            "kind",
+            "seq",
+            "t_session_ms",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "view.updated"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "t_session_ms": {
+              "$ref": "#/$defs/Ms"
+            },
+            "view": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MemberView"
+                },
+                {
+                  "$ref": "#/$defs/PublicView"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "seq",
+            "t_session_ms",
+            "view"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReplayBundle": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/PlanRevision"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventEnvelope"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIndex"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "redacted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "plan",
+        "events",
+        "media",
+        "source",
+        "redacted"
+      ],
+      "additionalProperties": false
+    },
+    "FixtureBundle": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "plan": {
+          "$ref": "#/$defs/PlanRevision"
+        },
+        "initial_snapshot": {
+          "$ref": "#/$defs/SessionSnapshot"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventEnvelope"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Command"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "expected_snapshot": {
+          "$ref": "#/$defs/SessionSnapshot"
+        }
+      },
+      "required": [
+        "description",
+        "plan",
+        "initial_snapshot",
+        "events",
+        "commands",
+        "expected_snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "CreateSession": {
+      "type": "object",
+      "properties": {
+        "plan_rev": {
+          "$ref": "#/$defs/Id"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "record_audio": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "plan_rev",
+        "mode",
+        "source",
+        "record_audio"
+      ],
+      "additionalProperties": false
+    },
+    "HostAuthRequest": {
+      "type": "object",
+      "properties": {
+        "secret": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "secret"
+      ],
+      "additionalProperties": false
+    },
+    "InviteRequest": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "member_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "member_id"
+      ],
+      "additionalProperties": false
+    },
+    "JoinRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "RoleToken": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 1024
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "actor_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "token",
+        "role",
+        "actor_id",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "WsAuth": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "auth"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 1024
+        },
+        "last_seq": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "token",
+        "last_seq"
+      ],
+      "additionalProperties": false
+    },
+    "AudioStart": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample_rate": {
+          "const": 16000
+        },
+        "channels": {
+          "const": 1
+        },
+        "format": {
+          "const": "pcm_s16le"
+        }
+      },
+      "required": [
+        "source_id",
+        "epoch",
+        "sample_rate",
+        "channels",
+        "format"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

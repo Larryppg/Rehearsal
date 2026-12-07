@@ -1,0 +1,1312 @@
+{
+  "source": "SIMULATION",
+  "note": "Solver-only test vectors, not a wire schema or real ASR. A13 adapter constructs a valid plan/snapshot, injects deterministic duration costs, fills current variants (full unless locked), and asserts outcomes. INVALID_INPUT maps to CONSTRAINT_VIOLATION or validation error; UNKNOWN is search timeout. S14 equal change penalty uses equal cost and baseline full. Cases are intended requirements, not executed solver results.",
+  "cases": [
+    {
+      "id": "S01",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "short"
+        ]
+      },
+      "rule": "full exceeds remaining, approved short fits"
+    },
+    {
+      "id": "S02",
+      "input": {
+        "total_ms": 70000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "full"
+        ]
+      },
+      "rule": "prefer lower loss full if fits"
+    },
+    {
+      "id": "S03",
+      "input": {
+        "total_ms": 40000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "mandatory path exceeds remaining"
+    },
+    {
+      "id": "S04",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": false,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "unapproved short excluded"
+    },
+    {
+      "id": "S05",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c2"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "short omits mandatory"
+    },
+    {
+      "id": "S06",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "prior mandatory not covered and not available in future"
+    },
+    {
+      "id": "S07",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "missing"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID_INPUT"
+      },
+      "rule": "unknown prerequisite must fail input validation"
+    },
+    {
+      "id": "S08",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 41000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "minimum allocation exceeds budget"
+    },
+    {
+      "id": "S09",
+      "input": {
+        "total_ms": 45000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "short"
+        ]
+      },
+      "rule": "exact boundary fits"
+    },
+    {
+      "id": "S10",
+      "input": {
+        "total_ms": 44999,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "one ms below rounded cost"
+    },
+    {
+      "id": "S11",
+      "input": {
+        "total_ms": 20000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "time exhausted"
+    },
+    {
+      "id": "S12",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 40000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "full"
+        ]
+      },
+      "rule": "full at exact budget"
+    },
+    {
+      "id": "S13",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              },
+              {
+                "id": "short2",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 20000,
+                "loss": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "short"
+        ]
+      },
+      "rule": "information loss outranks remaining slack"
+    },
+    {
+      "id": "S14",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              },
+              {
+                "id": "a-short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "a-short"
+        ]
+      },
+      "rule": "deterministic tie with equal change cost"
+    },
+    {
+      "id": "S15",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": "s1",
+        "started_segments": [
+          "s0",
+          "s1"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ],
+        "locked_variant": "full"
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "active segment cannot switch even when short fits"
+    },
+    {
+      "id": "S16",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": "s1",
+        "started_segments": [
+          "s0",
+          "s1"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ],
+        "locked_variant": "short"
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "short"
+        ]
+      },
+      "rule": "already active short stays fixed"
+    },
+    {
+      "id": "S17",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": false,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INFEASIBLE"
+      },
+      "rule": "no allowed pace candidate in supplied test vector"
+    },
+    {
+      "id": "S18",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ],
+        "search_limit": 0
+      },
+      "expected": {
+        "status": "UNKNOWN"
+      },
+      "rule": "no search performed does not prove infeasible"
+    },
+    {
+      "id": "S19",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 19000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25000,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID_INPUT"
+      },
+      "rule": "used total must equal elapsed"
+    },
+    {
+      "id": "S20",
+      "input": {
+        "total_ms": 60000,
+        "elapsed_ms": 20000,
+        "used_ms": {
+          "a": 20000,
+          "b": 0
+        },
+        "min_total_ms": {
+          "a": 10000,
+          "b": 5000
+        },
+        "current_segment": null,
+        "started_segments": [
+          "s0"
+        ],
+        "covered_claims": [
+          "c0"
+        ],
+        "required_claims": [
+          "c0",
+          "c1"
+        ],
+        "requires": {
+          "c1": [
+            "c0"
+          ]
+        },
+        "comfort_limit_ok": true,
+        "segments": [
+          {
+            "id": "s1",
+            "speaker_id": "b",
+            "variants": [
+              {
+                "id": "full",
+                "approved": true,
+                "claim_ids": [
+                  "c1",
+                  "c2"
+                ],
+                "duration_ms": 45000,
+                "loss": 0
+              },
+              {
+                "id": "short",
+                "approved": true,
+                "claim_ids": [
+                  "c1"
+                ],
+                "duration_ms": 25001,
+                "loss": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "selected": [
+          "short"
+        ],
+        "min_alloc_b_ms": 26000
+      },
+      "rule": "round duration conservatively to seconds"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "prop1",
+  "kind": "AUTO",
+  "status": "PENDING",
+  "plan_rev": "plan1",
+  "basis_state_rev": 2,
+  "created_ms": 4000,
+  "expires_ms": 19000,
+  "selected_variants": {
+    "s1": "s1full",
+    "s2": "s2short",
+    "s3": "s3full",
+    "s4": "s4full"
+  },
+  "budget_ms": {
+    "a": 150000,
+    "b": 140000,
+    "c": 180000,
+    "d": 130000
+  },
+  "reserve_ms": 0,
+  "affected_member_ids": [
+    "b",
+    "d"
+  ],
+  "required_actor_ids": [
+    "host",
+    "member-b",
+    "member-d"
+  ],
+  "acked_actor_ids": [],
+  "savings_ms": 4000,
+  "estimated_remaining_ms": 50000,
+  "explanation": "SIMULATED shape only; not an optimizer output",
+  "search_complete": true
+}

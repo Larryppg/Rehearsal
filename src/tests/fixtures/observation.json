@@ -1,0 +1,16 @@
+{
+  "provider_id": "basic-align",
+  "kind": "ALIGNMENT",
+  "basis_state_rev": 1,
+  "plan_rev": "plan1",
+  "epoch": 1,
+  "chunk_id": "chunk1",
+  "candidate_id": "s1",
+  "score": 0.92,
+  "margin": 0.25,
+  "evidence_chunk_ids": [
+    "chunk1"
+  ],
+  "reason": "SIMULATED example",
+  "coverage_status": null
+}

@@ -1,0 +1,48 @@
+{
+  "source": "SIMULATION",
+  "note": "Arithmetic examples; no measured performance. Overhead disabled in these cases.",
+  "cases": [
+    {
+      "id": "en-210",
+      "units": {
+        "en": 210,
+        "zh": 0
+      },
+      "pace": {
+        "en": 120,
+        "zh": 220
+      },
+      "budget_ms": 75000,
+      "expected_eta_ms": 105000,
+      "expected_slack_ms": -30000
+    },
+    {
+      "id": "mixed",
+      "units": {
+        "en": 65,
+        "zh": 110
+      },
+      "pace": {
+        "en": 130,
+        "zh": 220
+      },
+      "budget_ms": 70000,
+      "expected_eta_ms": 60000,
+      "expected_slack_ms": 10000
+    },
+    {
+      "id": "empty",
+      "units": {
+        "en": 0,
+        "zh": 0
+      },
+      "pace": {
+        "en": 130,
+        "zh": 220
+      },
+      "budget_ms": 0,
+      "expected_eta_ms": 0,
+      "expected_slack_ms": 0
+    }
+  ]
+}

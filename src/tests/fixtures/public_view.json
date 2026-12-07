@@ -1,0 +1,10 @@
+{
+  "session_id": "sess1",
+  "phase": "RUNNING",
+  "source": "SIMULATION",
+  "seq": 4,
+  "elapsed_ms": 4000,
+  "slide_id": "p1",
+  "public_slide": "Part 1",
+  "public_caption": null
+}
