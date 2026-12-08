@@ -1,0 +1,464 @@
+{
+  "plan": {
+    "id": "plan1",
+    "project_id": "proj1",
+    "revision": 1,
+    "language": "en",
+    "total_ms": 600000,
+    "status": "FROZEN",
+    "members": [
+      {
+        "id": "a",
+        "display_name": "Avery",
+        "aliases": [
+          "Avery"
+        ],
+        "target_ms": 150000,
+        "min_ms": 80000,
+        "pace_prior": {
+          "zh": 220,
+          "en": 130
+        },
+        "comfortable_max": {
+          "zh": 253,
+          "en": 149.5
+        }
+      },
+      {
+        "id": "b",
+        "display_name": "Bailey",
+        "aliases": [
+          "Bailey"
+        ],
+        "target_ms": 150000,
+        "min_ms": 80000,
+        "pace_prior": {
+          "zh": 220,
+          "en": 130
+        },
+        "comfortable_max": {
+          "zh": 253,
+          "en": 149.5
+        }
+      },
+      {
+        "id": "c",
+        "display_name": "Casey",
+        "aliases": [
+          "Casey"
+        ],
+        "target_ms": 180000,
+        "min_ms": 90000,
+        "pace_prior": {
+          "zh": 220,
+          "en": 130
+        },
+        "comfortable_max": {
+          "zh": 253,
+          "en": 149.5
+        }
+      },
+      {
+        "id": "d",
+        "display_name": "Drew",
+        "aliases": [
+          "Drew"
+        ],
+        "target_ms": 120000,
+        "min_ms": 60000,
+        "pace_prior": {
+          "zh": 220,
+          "en": 130
+        },
+        "comfortable_max": {
+          "zh": 253,
+          "en": 149.5
+        }
+      }
+    ],
+    "slides": [
+      {
+        "id": "p1",
+        "order": 0,
+        "public_title": "Part 1",
+        "asset_ref": null
+      },
+      {
+        "id": "p2",
+        "order": 1,
+        "public_title": "Part 2",
+        "asset_ref": null
+      },
+      {
+        "id": "p3",
+        "order": 2,
+        "public_title": "Part 3",
+        "asset_ref": null
+      },
+      {
+        "id": "p4",
+        "order": 3,
+        "public_title": "Part 4",
+        "asset_ref": null
+      }
+    ],
+    "segments": [
+      {
+        "id": "s1",
+        "order": 0,
+        "speaker_id": "a",
+        "slide_ids": [
+          "p1"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ],
+        "variants": [
+          {
+            "id": "s1full",
+            "kind": "full",
+            "blocks": [
+              {
+                "id": "s1b0",
+                "text": "The system keeps mandatory claims intact.",
+                "claim_id": "c1",
+                "units": {
+                  "zh": 0,
+                  "en": 6
+                }
+              },
+              {
+                "id": "s1b1",
+                "text": "We also describe a historical example.",
+                "claim_id": "c2",
+                "units": {
+                  "zh": 0,
+                  "en": 6
+                }
+              }
+            ],
+            "status": "APPROVED",
+            "reviewed_by": "host",
+            "reviewed_at": "2026-12-07T00:00:00Z",
+            "transition": ""
+          },
+          {
+            "id": "s1short",
+            "kind": "short",
+            "blocks": [
+              {
+                "id": "s1b0",
+                "text": "The system keeps mandatory claims intact.",
+                "claim_id": "c1",
+                "units": {
+                  "zh": 0,
+                  "en": 6
+                }
+              }
+            ],
+            "status": "APPROVED",
+            "reviewed_by": "host",
+            "reviewed_at": "2026-12-07T00:00:00Z",
+            "transition": ""
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "order": 1,
+        "speaker_id": "b",
+        "slide_ids": [
+          "p2"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4"
+        ],
+        "variants": [
+          {
+            "id": "s2full",
+            "kind": "full",
+            "blocks": [
+              {
+                "id": "s2b0",
+                "text": "The scheduler validates approved variants.",
+                "claim_id": "c3",
+                "units": {
+                  "zh": 0,
+                  "en": 5
+                }
+              },
+              {
+                "id": "s2b1",
+                "text": "We show one optional example of the interface.",
+                "claim_id": "c4",
+                "units": {
+                  "zh": 0,
+                  "en": 8
+                }
+              }
+            ],
+            "status": "APPROVED",
+            "reviewed_by": "host",
+            "reviewed_at": "2026-12-07T00:00:00Z",
+            "transition": ""
+          },
+          {
+            "id": "s2short",
+            "kind": "short",
+            "blocks": [
+              {
+                "id": "s2b0",
+                "text": "The scheduler validates approved variants.",
+                "claim_id": "c3",
+                "units": {
+                  "zh": 0,
+                  "en": 5
+                }
+              }
+            ],
+            "status": "APPROVED",
+            "reviewed_by": "host",
+            "reviewed_at": "2026-12-07T00:00:00Z",
+            "transition": ""
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "order": 2,
+        "speaker_id": "c",
+        "slide_ids": [
+          "p3"
+        ],
+        "claim_ids": [
+          "c5"
+        ],
+        "variants": [
+          {
+            "id": "s3full",
+            "kind": "full",
+            "blocks": [
+              {
+                "id": "s3b0",
+                "text": "The clients synchronize confirmed decisions.",
+                "claim_id": "c5",
+                "units": {
+                  "zh": 0,
+                  "en": 5
+                }
+              }
+            ],
+            "status": "APPROVED",
+            "reviewed_by": "host",
+            "reviewed_at": "2026-12-07T00:00:00Z",
+            "transition": ""
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "order": 3,
+        "speaker_id": "d",
+        "slide_ids": [
+          "p4"
+        ],
+        "claim_ids": [
+          "c6"
+        ],
+        "variants": [
+          {
+            "id": "s4full",
+            "kind": "full",
+            "blocks": [
+              {
+                "id": "s4b0",
+                "text": "We summarize the core result for the audience.",
+                "claim_id": "c6",
+                "units": {
+                  "zh": 0,
+                  "en": 8
+                }
+              }
+            ],
+            "status": "APPROVED",
+            "reviewed_by": "host",
+            "reviewed_at": "2026-12-07T00:00:00Z",
+            "transition": ""
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "The system keeps mandatory claims intact.",
+        "mandatory": true,
+        "weight": 100,
+        "requires": [],
+        "evidence_ref": null,
+        "critical_tokens": []
+      },
+      {
+        "id": "c2",
+        "text": "We also describe a historical example.",
+        "mandatory": false,
+        "weight": 10,
+        "requires": [],
+        "evidence_ref": null,
+        "critical_tokens": []
+      },
+      {
+        "id": "c3",
+        "text": "The scheduler validates approved variants.",
+        "mandatory": true,
+        "weight": 100,
+        "requires": [
+          "c1"
+        ],
+        "evidence_ref": null,
+        "critical_tokens": []
+      },
+      {
+        "id": "c4",
+        "text": "We show one optional example of the interface.",
+        "mandatory": false,
+        "weight": 10,
+        "requires": [],
+        "evidence_ref": null,
+        "critical_tokens": []
+      },
+      {
+        "id": "c5",
+        "text": "The clients synchronize confirmed decisions.",
+        "mandatory": true,
+        "weight": 100,
+        "requires": [
+          "c3"
+        ],
+        "evidence_ref": null,
+        "critical_tokens": []
+      },
+      {
+        "id": "c6",
+        "text": "We summarize the core result for the audience.",
+        "mandatory": true,
+        "weight": 100,
+        "requires": [
+          "c5"
+        ],
+        "evidence_ref": null,
+        "critical_tokens": []
+      }
+    ],
+    "handoffs": [
+      {
+        "from_id": "a",
+        "to_id": "b",
+        "anchors": [
+          "Next speaker"
+        ],
+        "next_segment_id": "s2"
+      },
+      {
+        "from_id": "b",
+        "to_id": "c",
+        "anchors": [
+          "Next speaker"
+        ],
+        "next_segment_id": "s3"
+      },
+      {
+        "from_id": "c",
+        "to_id": "d",
+        "anchors": [
+          "Next speaker"
+        ],
+        "next_segment_id": "s4"
+      }
+    ]
+  },
+  "snapshot": {
+    "session_id": "sess1",
+    "plan_rev": "plan1",
+    "mode": "REHEARSAL",
+    "source": "SIMULATION",
+    "phase": "RUNNING",
+    "seq": 4,
+    "state_rev": 2,
+    "elapsed_ms": 4000,
+    "active_speaker": "a",
+    "identity_state": "ACTIVE",
+    "cursor": "s1",
+    "track_state": "TRACKING",
+    "slide_id": "p1",
+    "selected_variants": {
+      "s1": "s1full",
+      "s2": "s2full",
+      "s3": "s3full",
+      "s4": "s4full"
+    },
+    "budget_ms": {
+      "a": 150000,
+      "b": 150000,
+      "c": 180000,
+      "d": 120000
+    },
+    "used_ms": {
+      "a": 4000,
+      "b": 0,
+      "c": 0,
+      "d": 0
+    },
+    "reserve_ms": 0,
+    "coverage": {
+      "c1": {
+        "status": "UNSEEN",
+        "evidence_chunk_ids": [],
+        "actor_id": null,
+        "reason": ""
+      },
+      "c2": {
+        "status": "UNSEEN",
+        "evidence_chunk_ids": [],
+        "actor_id": null,
+        "reason": ""
+      },
+      "c3": {
+        "status": "UNSEEN",
+        "evidence_chunk_ids": [],
+        "actor_id": null,
+        "reason": ""
+      },
+      "c4": {
+        "status": "UNSEEN",
+        "evidence_chunk_ids": [],
+        "actor_id": null,
+        "reason": ""
+      },
+      "c5": {
+        "status": "UNSEEN",
+        "evidence_chunk_ids": [],
+        "actor_id": null,
+        "reason": ""
+      },
+      "c6": {
+        "status": "UNSEEN",
+        "evidence_chunk_ids": [],
+        "actor_id": null,
+        "reason": ""
+      }
+    },
+    "started_segments": [
+      "s1"
+    ],
+    "proposal": null,
+    "asr_state": "INIT",
+    "record_audio": false,
+    "audio_consent": true,
+    "estimates": [],
+    "identity_candidate": null
+  },
+  "recent_chunks": []
+}

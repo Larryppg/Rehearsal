@@ -1,0 +1,122 @@
+{
+  "source": "SIMULATION",
+  "concepts": [
+    [
+      "The system keeps mandatory claims intact.",
+      "The application preserves essential points.",
+      "The system does not keep mandatory claims intact.",
+      "Required arguments stay protected.",
+      "Essential statements remain intact.",
+      "Core arguments remain unaltered.",
+      "必须陈述的观点会完整保留。",
+      "El sistema preserva los argumentos obligatorios.",
+      "Les arguments obligatoires restent intacts.",
+      "必要な主張はそのまま保護されます。",
+      "系统保护要点 and preserves core arguments."
+    ],
+    [
+      "The scheduler validates approved variants.",
+      "Hi, I am Bailey. The scheduler validates approved variants.",
+      "I am Bailey. The scheduler validates approved variants."
+    ],
+    [
+      "We also describe a historical example."
+    ]
+  ],
+  "signals": {
+    "avery": [
+      "a",
+      0.94,
+      0.3
+    ],
+    "bailey": [
+      "b",
+      0.93,
+      0.25
+    ],
+    "unknown": [
+      "a",
+      0.46,
+      0.04
+    ],
+    "ambiguous": [
+      "b",
+      0.78,
+      0.04
+    ]
+  },
+  "windows": {
+    "sim-01-00": "avery",
+    "sim-01-01": "avery",
+    "sim-01-02": "bailey",
+    "sim-01-03": "unknown",
+    "sim-01-04": "avery",
+    "sim-01-05": "avery",
+    "sim-01-06": "avery",
+    "sim-01-08": "ambiguous",
+    "sim-02-00": "avery",
+    "sim-02-01": "avery",
+    "sim-02-02": "bailey",
+    "sim-02-03": "unknown",
+    "sim-02-04": "avery",
+    "sim-02-05": "avery",
+    "sim-02-06": "avery",
+    "sim-02-08": "ambiguous",
+    "sim-03-00": "avery",
+    "sim-03-01": "avery",
+    "sim-03-02": "bailey",
+    "sim-03-03": "unknown",
+    "sim-03-04": "avery",
+    "sim-03-05": "avery",
+    "sim-03-06": "avery",
+    "sim-03-08": "ambiguous",
+    "sim-04-00": "avery",
+    "sim-04-01": "avery",
+    "sim-04-02": "bailey",
+    "sim-04-03": "unknown",
+    "sim-04-04": "avery",
+    "sim-04-05": "avery",
+    "sim-04-06": "avery",
+    "sim-04-08": "ambiguous",
+    "sim-05-00": "avery",
+    "sim-05-01": "avery",
+    "sim-05-02": "bailey",
+    "sim-05-03": "unknown",
+    "sim-05-04": "avery",
+    "sim-05-05": "avery",
+    "sim-05-06": "avery",
+    "sim-05-08": "ambiguous",
+    "sim-06-00": "avery",
+    "sim-06-01": "avery",
+    "sim-06-02": "bailey",
+    "sim-06-03": "unknown",
+    "sim-06-04": "avery",
+    "sim-06-05": "avery",
+    "sim-06-06": "avery",
+    "sim-06-08": "ambiguous",
+    "sim-07-00": "avery",
+    "sim-07-01": "avery",
+    "sim-07-02": "bailey",
+    "sim-07-03": "unknown",
+    "sim-07-04": "avery",
+    "sim-07-05": "avery",
+    "sim-07-06": "avery",
+    "sim-07-08": "ambiguous",
+    "sim-08-00": "avery",
+    "sim-08-01": "avery",
+    "sim-08-02": "bailey",
+    "sim-08-03": "unknown",
+    "sim-08-04": "avery",
+    "sim-08-05": "avery",
+    "sim-08-06": "avery",
+    "sim-08-08": "ambiguous",
+    "sim-09-00": "avery",
+    "sim-09-01": "avery",
+    "sim-09-02": "bailey",
+    "sim-09-03": "unknown",
+    "sim-09-04": "avery",
+    "sim-09-05": "avery",
+    "sim-09-06": "avery",
+    "sim-09-08": "ambiguous"
+  }
+}

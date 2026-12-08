@@ -1,0 +1,12 @@
+{
+  "chunk_id": "chunk1",
+  "source_id": "mic1",
+  "epoch": 1,
+  "start_ms": 1000,
+  "end_ms": 4000,
+  "text": "The system keeps mandatory claims intact.",
+  "language": "en",
+  "kind": "final",
+  "confidence": null,
+  "active_speech_ms": 3000
+}
