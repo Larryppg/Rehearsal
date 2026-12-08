@@ -1,0 +1,41 @@
+Verification date (Asia/Shanghai): 2026-12-08
+B source commit: f310fdce17fe93ea77173d64afdf7d5d5f00f7d2
+Environment: Windows 11 build 10.0.26300 AMD64, Python 3.13.2, pytest 8.4.2, jsonschema 4.26.0, pydantic 2.12.5, numpy 2.5.5, sherpa-onnx 2.0.3
+All B speech/model cases: SIMULATION (fixture doubles).
+
+$ git show 95c65327a24df173d6b7f792b2fa611e0ad8ebf7:src/packages/contracts/schema.json
+exit 0
+SHA-256 matched for frozen object, B file and attached starter:
+833b7c84941866608cfd1c7956f90f50ee1c65493b7702414dbc8c2e4c23071e
+
+$ python -m pytest src/tests/unit/test_b01.py src/tests/unit/test_b02.py src/tests/unit/test_b03.py src/tests/unit/test_b04.py src/tests/unit/test_b05.py src/tests/unit/test_b06.py src/tests/integration/test_b07.py -q
+exit 0
+....................................                                     [100%]
+36 passed in 6.17s
+
+$ python -m pytest src/tests/unit/test_a02.py -q
+exit 0
+......                                                                   [100%]
+6 passed in 1.40s
+
+$ python src/scripts/validate_bundle.py
+exit 0
+PASS schema: 52 definitions; 4 positive fixture files and 6 negative cases
+PASS fixture semantics: budget/claim DAG, sample replay, 3 ETA arithmetic cases; 20 scheduler vectors inventoried (solver not implemented)
+PASS TODO: 56 tasks, all 43 original IDs, acyclic, 23 A-only M0–M4 tasks; A21 covers mainline
+  stage counts: {'M0': 7, 'M1': 4, 'M2': 5, 'M3': 4, 'M4': 3, 'M5': 17, 'M6': 16}
+PASS required files and 30 local Markdown links
+PASS documentation bundle validation ONLY. No ASR, application, network, optimizer implementation, or device testing was performed.
+
+$ python src/scripts/evaluate.py --dataset src/tests/fixtures/b/simulation --split heldout --provider all --report reports/B/SIMULATION.json
+exit 0
+SIMULATION evaluation completed for heldout (3 configurations).
+
+$ python src/scripts/validate_bundle.py
+Final report/handoff link recheck, exit 0
+PASS schema: 52 definitions; 4 positive fixture files and 6 negative cases
+PASS fixture semantics: budget/claim DAG, sample replay, 3 ETA arithmetic cases; 20 scheduler vectors inventoried (solver not implemented)
+PASS TODO: 56 tasks, all 43 original IDs, acyclic, 23 A-only M0–M4 tasks; A21 covers mainline
+  stage counts: {'M0': 7, 'M1': 4, 'M2': 5, 'M3': 4, 'M4': 3, 'M5': 17, 'M6': 16}
+PASS required files and 34 local Markdown links
+PASS documentation bundle validation ONLY. No ASR, application, network, optimizer implementation, or device testing was performed.

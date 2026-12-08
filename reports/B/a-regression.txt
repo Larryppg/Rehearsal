@@ -1,0 +1,19 @@
+A snapshot: 6950f55e61f779fa2cdbd59e99cf7aa220ac90d4
+Selected B tests/sources overlaid from f310fdce17fe93ea77173d64afdf7d5d5f00f7d2. No A composition root changes.
+Environment: Windows 10.0.26300, Python 3.13.2, FastAPI test transport.
+
+$ python -m pytest src/tests/integration/test_a19.py -vv -s -o faulthandler_timeout=12
+Restricted Windows sandbox attempt. Wrapper exit 124 after 35 seconds. Asyncio loopback socketpair blocked in accept.
+
+$ python -m pytest src/tests/integration/test_a19.py -q
+Isolated loopback retry. Exit 0. 2 passed, 1 pre-existing Starlette TestClient deprecation warning.
+
+$ python -m pytest src/tests/unit/test_a10.py src/tests/unit/test_a11.py src/tests/integration/test_a19.py src/tests/integration/test_a20.py src/tests/integration/test_b07.py -q
+exit 0
+................                                                         [100%]
+============================== warnings summary ===============================
+  StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+16 passed, 1 warning in 3.58s

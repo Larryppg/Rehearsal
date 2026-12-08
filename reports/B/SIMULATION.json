@@ -1,0 +1,234 @@
+{
+  "source": "SIMULATION",
+  "schema_sha256": "833b7c84941866608cfd1c7956f90f50ee1c65493b7702414dbc8c2e4c23071e",
+  "split": "heldout",
+  "calibrated_on": "dev",
+  "split_seed": "rehearsal-b-v1",
+  "thresholds": {
+    "semantic_min": 0.87,
+    "voice_threshold": 0.85
+  },
+  "partition_sessions": {
+    "dev": 6,
+    "heldout": 3
+  },
+  "partition_windows": {
+    "dev": 54,
+    "heldout": 27
+  },
+  "environment": {
+    "os": "Windows",
+    "os_release": "11",
+    "architecture": "AMD64",
+    "python": "3.13.2",
+    "backend": "CPU",
+    "inference_timeout_ms": 180,
+    "latency_scope": "observe call only, excluding ASR, audio I/O, Core and model startup"
+  },
+  "models": {
+    "semantic": "SIMULATION fixture encoder",
+    "voice": "SIMULATION fixture scores"
+  },
+  "results": {
+    "basic": {
+      "windows": 27,
+      "alignment_accuracy": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0
+      },
+      "alignment_coverage": {
+        "numerator": 6,
+        "denominator": 24,
+        "value": 0.25
+      },
+      "alignment_wrong_advances": {
+        "numerator": 0,
+        "denominator": 27,
+        "value": 0.0
+      },
+      "speaker_accuracy_by_speech_ms": {
+        "numerator": 16200,
+        "denominator": 48600,
+        "value": 0.333333
+      },
+      "speaker_coverage_by_speech_ms": {
+        "numerator": 21600,
+        "denominator": 48600,
+        "value": 0.444444
+      },
+      "unknown_rejection": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0
+      },
+      "wrong_switches": {
+        "numerator": 3,
+        "denominator": 27,
+        "value": 0.111111
+      },
+      "claim_precision": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0
+      },
+      "claim_recall": {
+        "numerator": 6,
+        "denominator": 9,
+        "value": 0.666667
+      },
+      "mandatory_false_positives": 0,
+      "latency_ms": {
+        "n": 27,
+        "p50": 1.3998,
+        "p95": 2.1035
+      },
+      "semantic_fallback_windows": 0,
+      "provider_health_windows": {
+        "READY": 27
+      },
+      "errors_by_scenario": {
+        "missed_cover:cross_language": 2,
+        "missed_cover:paraphrase": 1,
+        "speaker:conflict": 3,
+        "speaker:cross_language": 2,
+        "speaker:jump": 3,
+        "speaker:negation": 3,
+        "speaker:noise": 3,
+        "speaker:paraphrase": 1,
+        "wrong_switch:conflict": 3
+      }
+    },
+    "semantic": {
+      "windows": 27,
+      "alignment_accuracy": {
+        "numerator": 17,
+        "denominator": 17,
+        "value": 1.0
+      },
+      "alignment_coverage": {
+        "numerator": 17,
+        "denominator": 24,
+        "value": 0.708333
+      },
+      "alignment_wrong_advances": {
+        "numerator": 0,
+        "denominator": 27,
+        "value": 0.0
+      },
+      "speaker_accuracy_by_speech_ms": {
+        "numerator": 27000,
+        "denominator": 48600,
+        "value": 0.555556
+      },
+      "speaker_coverage_by_speech_ms": {
+        "numerator": 32400,
+        "denominator": 48600,
+        "value": 0.666667
+      },
+      "unknown_rejection": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0
+      },
+      "wrong_switches": {
+        "numerator": 3,
+        "denominator": 27,
+        "value": 0.111111
+      },
+      "claim_precision": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0
+      },
+      "claim_recall": {
+        "numerator": 6,
+        "denominator": 9,
+        "value": 0.666667
+      },
+      "mandatory_false_positives": 0,
+      "latency_ms": {
+        "n": 27,
+        "p50": 2.0689,
+        "p95": 3.0065
+      },
+      "semantic_fallback_windows": 0,
+      "provider_health_windows": {
+        "READY": 27
+      },
+      "errors_by_scenario": {
+        "missed_cover:cross_language": 2,
+        "missed_cover:paraphrase": 1,
+        "speaker:conflict": 3,
+        "speaker:jump": 3,
+        "speaker:noise": 3,
+        "wrong_switch:conflict": 3
+      }
+    },
+    "voice": {
+      "windows": 27,
+      "alignment_accuracy": {
+        "numerator": 17,
+        "denominator": 17,
+        "value": 1.0
+      },
+      "alignment_coverage": {
+        "numerator": 17,
+        "denominator": 24,
+        "value": 0.708333
+      },
+      "alignment_wrong_advances": {
+        "numerator": 0,
+        "denominator": 27,
+        "value": 0.0
+      },
+      "speaker_accuracy_by_speech_ms": {
+        "numerator": 27000,
+        "denominator": 48600,
+        "value": 0.555556
+      },
+      "speaker_coverage_by_speech_ms": {
+        "numerator": 27000,
+        "denominator": 48600,
+        "value": 0.555556
+      },
+      "unknown_rejection": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0
+      },
+      "wrong_switches": {
+        "numerator": 0,
+        "denominator": 27,
+        "value": 0.0
+      },
+      "claim_precision": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0
+      },
+      "claim_recall": {
+        "numerator": 6,
+        "denominator": 9,
+        "value": 0.666667
+      },
+      "mandatory_false_positives": 0,
+      "latency_ms": {
+        "n": 27,
+        "p50": 2.1322,
+        "p95": 2.6667
+      },
+      "semantic_fallback_windows": 0,
+      "provider_health_windows": {
+        "READY": 27
+      },
+      "errors_by_scenario": {
+        "missed_cover:cross_language": 2,
+        "missed_cover:paraphrase": 1,
+        "speaker:conflict": 3,
+        "speaker:jump": 3,
+        "speaker:noise": 3
+      }
+    }
+  }
+}
