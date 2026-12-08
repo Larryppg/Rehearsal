@@ -1,5 +1,6 @@
 """HTTP routes for the plan workspace and room commands."""
 import os
+import re
 from uuid import uuid4
 
 from fastapi import APIRouter, Request
@@ -7,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from rehearsal_compiler import freeze_plan, prepare_draft, review_plan
 from rehearsal_core import Transition, require
-from src.packages.contracts import ERROR_HTTP, validate
+from src.packages.contracts import ERROR_HTTP, SCHEMA, validate
 
 from .http_support import bearer, body, client_ip, fields
 from .media import stage_removal
@@ -142,6 +143,24 @@ async def create_session(request: Request):
     value = await body(request, "CreateSession")
     plan = plan_or_404(rooms.repo, value["plan_rev"])
     return rooms.create(plan, value, actor)
+
+
+@router.post("/sessions/quick", status_code=201)
+async def quick_rehearsal(request: Request):
+    actor = host(request)
+    rooms, _ = services(request)
+    data = fields(await body(request), script=str, request_id=str)
+    script = data["script"]
+    limit = SCHEMA["$defs"]["Block"]["properties"]["text"]["maxLength"]
+    require(bool(script.strip()), "CONSTRAINT_VIOLATION", "请先粘贴一段讲稿")
+    require(len(script) <= limit, "CONSTRAINT_VIOLATION", f"讲稿最多可输入 {limit:,} 个字符")
+    try:
+        script.encode("utf-8")
+    except UnicodeEncodeError:
+        require(False, "BAD_SCHEMA", "讲稿包含无效字符")
+    require(re.fullmatch(r"[a-f0-9]{32}", data["request_id"]) is not None,
+            "BAD_SCHEMA", "试讲请求编号无效")
+    return rooms.create_quick(script, data["request_id"], actor)
 
 
 @router.get("/sessions/{room_id}/snapshot")

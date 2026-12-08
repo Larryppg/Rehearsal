@@ -389,6 +389,26 @@
 - 交付物: 完整产品工作台；测试代码、命令退出码、报告/证据路径，PROGRESS 记录。
 - 后续关联任务: 阶段验收 / G6（如适用）。
 
+### [x] A15.2 · 主持快速试讲
+- Task ID: A15.2
+- Owner: A
+- Priority: P0
+- Stage: M0
+- Status: DONE
+- Dependencies: A15,A16
+- Objective: 主持粘贴原稿后一次点击即可开始单人计时。
+- 必读文档: AGENTS.md；docs/UX_SPEC.md；docs/CONTRACTS.md；README.md。
+- 允许修改的文件: src/apps/server/rehearsal/、src/apps/web/src/、src/tests/e2e/、src/tests/integration/、README.md、docs/MVP.md、docs/DECISIONS.md、docs/TASK_INDEX.md、TODO.md、PROGRESS.md。
+- 实现要求: 后台准备原稿版本并启动现有会话。默认单人 300 秒，使用现有采音同意与复盘。
+- 设计约束: 主持权限，冻结契约，默认关闭采音和原音保存，创建和开场一次提交。
+- 输入与输出: 一段原稿→已开始的单人试讲和复盘。
+- 异常处理: 空稿和超限反馈，失败保稿，重复请求复用会话，麦克风不可用时继续计时。
+- 测试命令: `python -m pytest src/tests -q`；`python src/scripts/validate_bundle.py`；`npm --prefix src/apps/web run build`。
+- 验收标准: 登录、粘贴、一次开场，读到原稿并计时，拒绝麦克风后能结束及查看本次复盘。
+- 失败后的备选方案: 保留原稿并允许重试，继续提供完整的项目工作台。
+- 交付物: 主持快速入口、后端事务、权限和浏览器验收记录。
+- 后续关联任务: A21。
+
 ### [x] A16 · 基础本机主控与成员视图
 - Task ID: A16
 - Owner: A
@@ -555,7 +575,7 @@
 - Priority: P0
 - Stage: M4
 - Status: BLOCKED
-- Dependencies: A18,A19,A20,A17,A16.2,A14,A13,A12,A05
+- Dependencies: A18,A19,A20,A17,A16.2,A14,A13,A12,A05,A15.2
 - Objective: 主导者独立真实完整 MVP。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/MVP.md；docs/TESTING.md；docs/DEPLOYMENT.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
 - 允许修改的文件: README.md, src/README.md, product/README.md, src/scripts/, src/tests/, docs/DEPLOYMENT.md, product/demo.md, src/tests/e2e/test_a21.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。

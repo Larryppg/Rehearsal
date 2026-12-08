@@ -5,18 +5,20 @@ import { message } from './api';
 type Capture = { context: AudioContext; stream: MediaStream; websocket?: WebSocket };
 export type AudioControls = { flush: () => Promise<void> };
 
-export default function AudioPanel({ state, access, connected, disabled, dispatch, ref }: {
+export default function AudioPanel({ state, access, connected, disabled, dispatch, ref, quick = false }: {
   state: SessionSnapshot; access: RoleToken; connected: boolean; disabled: boolean;
   dispatch: (action: Command['action'], payload?: Command['payload']) => Promise<void>;
   ref?: Ref<AudioControls>;
+  quick?: boolean;
 }) {
   const capture = useRef<Capture | null>(null);
   const pendingStop = useRef<Promise<void> | null>(null);
   const generation = useRef(0);
-  const [activity, setActivity] = useState<'idle' | 'opening' | 'streaming'>('idle');
+  const [activity, setActivity] = useState<'idle' | 'opening' | 'streaming' | 'stopping'>('idle');
   const [note, setNote] = useState('');
   const [record, setRecord] = useState(false);
   const permitted = state.phase === 'RUNNING' && state.audio_consent && connected;
+  const listening = permitted && activity === 'streaming';
 
   async function finish(flush: boolean) {
     generation.current++;
@@ -27,6 +29,7 @@ export default function AudioPanel({ state, access, connected, disabled, dispatc
       current.stream.getTracks().forEach(track => track.stop());
       void current.context.close().catch(() => {});
       if (flush && current.websocket?.readyState === WebSocket.OPEN) {
+        setActivity('stopping');
         const connection = current.websocket;
         const stopping = new Promise<void>(resolve => {
           const settle = () => {
@@ -79,6 +82,13 @@ export default function AudioPanel({ state, access, connected, disabled, dispatc
         return;
       }
       capture.current = { context, stream };
+      for (const track of stream.getAudioTracks()) {
+        track.addEventListener('ended', () => {
+          if (run !== generation.current) return;
+          setNote('麦克风已断开，计时继续。');
+          void finish(false);
+        }, { once: true });
+      }
       await context.audioWorklet.addModule('/pcm-worklet.js');
       if (run !== generation.current) return;
       const node = new AudioWorkletNode(context, 'rehearsal-pcm');
@@ -96,8 +106,13 @@ export default function AudioPanel({ state, access, connected, disabled, dispatc
           const silence = context.createGain();
           silence.gain.value = 0;
           node.connect(silence).connect(context.destination);
-          void context.resume().catch(error => { setNote(message(error)); finish(false); });
-          setActivity('streaming');
+          void context.resume().then(() => {
+            if (run === generation.current) setActivity('streaming');
+          }).catch(error => {
+            if (run !== generation.current) return;
+            setNote(message(error));
+            void finish(false);
+          });
         } else if (payload.kind === 'error' && run === generation.current) {
           setNote(payload.message);
           finish(false);
@@ -117,24 +132,36 @@ export default function AudioPanel({ state, access, connected, disabled, dispatc
         } else connection.send(event.data);
       };
     } catch (error) {
-      if (run !== generation.current) return;
+      if (run !== generation.current) {
+        if (context?.state !== 'closed') void context?.close().catch(() => {});
+        return;
+      }
       if (!capture.current && context) void context.close().catch(() => {});
-      setNote(message(error));
+      const reason = error instanceof DOMException ? error.name : '';
+      setNote(reason === 'NotFoundError' ? '未检测到可用麦克风，计时继续。' :
+        reason === 'NotAllowedError' ? '未取得麦克风权限，计时继续。' : message(error));
       finish(false);
     }
   }
 
+  const status = quick ? (listening ? '已在听' : '当前仅计时') :
+    listening ? '本地识别中' : activity === 'opening' ? '正在准备采音' :
+    state.asr_state === 'DEGRADED' ? '音频异常 · 手动可用' : '麦克风未开启';
   return <section className="room-panel">
-    <div className="panel-heading"><h2>语音与跟稿</h2><span>{activity === 'streaming' ? '本地识别中' :
-      activity === 'opening' ? '正在准备采音' : state.asr_state === 'DEGRADED' ? '音频异常 · 手动可用' : '麦克风未开启'}</span></div>
+    <div className="panel-heading"><h2>{quick ? '麦克风' : '语音与跟稿'}</h2>
+      <span aria-live="polite">{status}</span></div>
+    {quick && activity === 'opening' && <p className="muted">正在准备麦克风…</p>}
     {!state.audio_consent ? <>
-      <p className="muted">开始采音前须取得所有当前参与者同意。音频由本机处理，默认仅保留文字记录。</p>
-      <label><input type="checkbox" checked={record} onChange={event => setRecord(event.target.checked)} /> 同意保存本地录音</label>
+      <p className="muted">{quick ? '同意后可开启麦克风。语音在本机识别，保留文字记录。' :
+        '开始采音前须取得所有当前参与者同意。音频由本机处理，默认仅保留文字记录。'}</p>
+      {!quick && <label><input type="checkbox" checked={record} onChange={event => setRecord(event.target.checked)} /> 同意保存本地录音</label>}
       <div className="room-actions"><button disabled={disabled} onClick={() => dispatch('audio.consent',
-        { allowed: true, record_audio: record })}>参与者已同意采音</button></div>
+        { allowed: true, record_audio: !quick && record })}>{quick ? '我同意使用麦克风' : '参与者已同意采音'}</button></div>
     </> : <div className="room-actions">
       {activity === 'idle' ? <button className="primary" disabled={!permitted || disabled} onClick={begin}>开启麦克风</button> :
-        <button onClick={() => finish(true)}>停止麦克风</button>}
+        <button disabled={activity === 'stopping'} onClick={() => finish(true)}>
+          {activity === 'stopping' ? '正在关闭麦克风…' : '停止麦克风'}
+        </button>}
       <button disabled={disabled} onClick={() => {
         finish(false);
         void dispatch('audio.consent', { allowed: false, record_audio: false });

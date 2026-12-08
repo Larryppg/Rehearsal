@@ -4,6 +4,7 @@ import type { RoleToken } from '../../../packages/contracts/types';
 import { api, message } from './base/api';
 import { Header } from './base/brand';
 import HostRoom from './base/HostRoom';
+import QuickRehearsal from './base/QuickRehearsal';
 import { DisplayRoom, JoinRoom, MemberRoom } from './base/RoomViews';
 import Replay, { History } from './base/Replay';
 import Workbench from './base/Workbench';
@@ -74,19 +75,22 @@ function App() {
   }} />;
 
   if (host) {
-    if (segments[0] === 'sessions' && segments[1] && segments[2] === 'host') {
-      view = <HostRoom id={segments[1]} access={host} />;
+    if (room && (roomRoute === 'host' || roomRoute === 'quick')) {
+      view = <HostRoom id={room} access={host} quick={roomRoute === 'quick'} />;
     } else if (room && roomRoute === 'replay') {
       view = <Replay id={room} access={host} />;
     } else if (segments[0] === 'sessions' && !room) {
       view = <History access={host} />;
-    } else {
-      view = <Workbench token={host.token} projectId={segments[0] === 'projects' ? segments[1] : undefined}
+    } else if (segments[0] === 'projects') {
+      view = <Workbench token={host.token} projectId={segments[1]}
         onOpenSession={id => location.assign('/sessions/' + id + '/host')} />;
+    } else {
+      view = <QuickRehearsal token={host.token} />;
     }
   }
 
-  return <><Header><a href="/join">加入房间</a>{host && <a href="/sessions">演讲会话</a>}{host && <button type="button" onClick={() => {
+  return <><Header><a href="/join">加入房间</a>{host && <a href="/projects">项目工作台</a>}
+    {host && <a href="/sessions">演讲会话</a>}{host && <button type="button" onClick={() => {
     sessionStorage.removeItem(hostKey);
     setHost(null);
   }}>退出主持</button>}</Header>{view}</>;

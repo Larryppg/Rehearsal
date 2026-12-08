@@ -5,6 +5,7 @@ def test_workbench_can_author_review_freeze_and_open_room(page, local_server):
     page.goto(local_server)
     page.get_by_label("主持密钥").fill("integration-test-only-0123456789abcdef")
     page.get_by_role("button", name="连接工作台", exact=True).click()
+    page.get_by_role("link", name="项目工作台").click()
 
     page.get_by_label("项目名称").fill("校园工作坊排练")
     with page.expect_response(lambda res: res.url.endswith("/api/v1/projects")

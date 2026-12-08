@@ -15,8 +15,9 @@ from rehearsal_perception import Perception
 from rehearsal_schedule import options_for, search
 from src.packages.contracts import ContractError, DOC, validate
 
-from .storage import Repository, encode
 from .proposals import available_segments, build_proposal, handle_proposal, publish_proposal
+from .quick_rehearsal import prepare_quick_rehearsal
+from .storage import Repository, encode
 
 
 class Rooms:
@@ -41,14 +42,53 @@ class Rooms:
 
     def create(self, plan: DOC, data: DOC, actor: Principal) -> DOC:
         with self.lock, self.repo.write():
-            count = self.repo.db.execute(
-                "SELECT COUNT(*) FROM sessions WHERE phase IN ('READY','RUNNING','PAUSED')",
-            ).fetchone()[0]
-            require(count < self.max_sessions, "RATE_LIMIT", "活跃会话已达上限，请结束不使用的会话")
+            self.check_capacity()
             event = initialize(uuid4().hex, plan, data["mode"], data["source"], actor.actor_id)
             state = apply_event(None, event)
             self.repo.write_room(state, [event], new=True)
         return state
+
+    def check_capacity(self) -> None:
+        count = self.repo.db.execute(
+            "SELECT COUNT(*) FROM sessions WHERE phase IN ('READY','RUNNING','PAUSED')",
+        ).fetchone()[0]
+        require(count < self.max_sessions, "RATE_LIMIT", "活跃会话已达上限，请结束不使用的会话")
+
+    def create_quick(self, script: str, room: str, actor: Principal) -> DOC:
+        require(actor.role == "HOST", "FORBIDDEN", "该角色没有操作权限")
+        command_id = f"quick-{room}"
+        with self.lock:
+            with self.repo.write():
+                existing = self.repo.snapshot(room)
+                if existing is not None:
+                    previous = self.repo.previous_command(room, command_id)
+                    require(previous is not None, "DUPLICATE_CONFLICT", "此试讲编号已被使用")
+                    plan = self.repo.plan(existing["plan_rev"])
+                    original = plan["segments"][0]["variants"][0]["blocks"][0]["text"]
+                    require(original == script, "DUPLICATE_CONFLICT", "此试讲编号已用于另一段讲稿")
+                    return self.snapshot(room)
+
+                self.check_capacity()
+                project, plan = prepare_quick_rehearsal(script, actor)
+                created = initialize(room, plan, "REHEARSAL", "REAL", actor.actor_id)
+                state = apply_event(None, created)
+                segment = plan["segments"][0]
+                command = validate("Command", {
+                    "command_id": command_id, "session_id": room, "actor_id": actor.actor_id,
+                    "expected_state_rev": state["state_rev"], "action": "session.start",
+                    "payload": {"speaker_id": segment["speaker_id"], "segment_id": segment["id"]},
+                })
+                transition = Transition(state, actor.actor_id)
+                authorize(command, state, actor)
+                check_revision(command, state)
+                self.apply_command(transition, plan, command, actor)
+                transition.events.insert(0, created)
+                self.repo.insert_project(project)
+                self.repo.insert_plan(plan)
+                self.repo.write_room(transition.state, transition.events, new=True)
+                self.repo.add_command(command, record_result(command, transition.state, None, True))
+            self.publish_committed(transition, self.now())
+            return transition.state
 
     def publish_committed(self, transition: Transition, at: int) -> None:
         state = transition.state

@@ -9,6 +9,10 @@ Rehearsal 将分工讲稿编译成可执行计划，实时识别实际发言、�
 - [技术实现说明](src/README.md) · [MVP 里程碑](docs/MVP.md) · [业务规则](docs/BUSINESS_LOGIC.md) · [契约](docs/CONTRACTS.md)
 - AI Coding Agent 从 [AGENTS.md](AGENTS.md) 进入；[TODO.md](TODO.md) 为任务状态权威来源（[按阶段的简明索引](docs/TASK_INDEX.md)）；[PROGRESS.md](PROGRESS.md) 为交接日志。
 
+## 主持快速试讲
+
+登录后粘贴讲稿，点击「开始试讲」。页面会显示原稿并开始单人计时，默认预算为 5 分钟。初始状态显示「当前仅计时」。同意并成功开启麦克风后，状态显示「已在听」。点击「结束试讲」并确认后，可查看这次复盘。
+
 ## 立即验证此文档包（现有可运行命令）
 需 Python 3.11+；在仓库根目录运行：
 ```sh

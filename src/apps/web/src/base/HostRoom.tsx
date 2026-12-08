@@ -7,7 +7,7 @@ import { phaseLabel, useRoom } from './connection';
 import HostActions from './HostActions';
 import AudioPanel, { type AudioControls } from './AudioPanel';
 
-export default function HostRoom({ id, access }: { id: string; access: RoleToken }) {
+export default function HostRoom({ id, access, quick = false }: { id: string; access: RoleToken; quick?: boolean }) {
   const { state, status, error, elapsed, refresh, preview, scheduleNotice } = useRoom<SessionSnapshot>(id, access);
   const [plan, setPlan] = useState<PlanRevision>();
   const [project, setProject] = useState<string>();
@@ -60,12 +60,13 @@ export default function HostRoom({ id, access }: { id: string; access: RoleToken
   const ended = state.phase === 'ENDED' || state.phase === 'ABORTED';
   const disabled = busy || !connected;
   const team = state.estimates.find(item => item.member_id === null);
+  const title = quick ? '快速试讲' : '主持控制台';
   return <main className="room-shell room-dark">
-    <nav className="room-breadcrumb">
-      <a href={'/projects/' + project}>讲稿工作台</a><span>›</span><span>主持控制台</span>
-    </nav>
+    {!quick && <nav className="room-breadcrumb">
+      <a href={'/projects/' + project}>讲稿工作台</a><span>›</span><span>{title}</span>
+    </nav>}
     <div className="room-title">
-      <div><h1>主持控制台</h1><p>{state.mode === 'LIVE' ? '正式演讲' : '团队排练'} · 修订 {plan.revision}</p></div>
+      <div><h1>{title}</h1>{!quick && <p>{state.mode === 'LIVE' ? '正式演讲' : '团队排练'} · 修订 {plan.revision}</p>}</div>
       {ended && <a className="button primary" href={path + '/replay'}>查看复盘</a>}
       <div className="status-pill" data-connected={connected}>{connected ? '● ' + phaseLabel[state.phase] :
         '离线估计 · ' + phaseLabel[state.phase]}</div>
@@ -74,7 +75,7 @@ export default function HostRoom({ id, access }: { id: string; access: RoleToken
     {(notice || error) && <p className="alert" role="alert">{notice || error}</p>}
     <div className="room-grid">
       <section className="room-panel script-panel">
-        <div className="panel-heading"><h2>当前讲稿</h2><span>{current ? '段落 ' + (current.order + 1) : '待开始'}</span></div>
+        <div className="panel-heading"><h2>当前讲稿</h2>{!quick && <span>{current ? '段落 ' + (current.order + 1) : '待开始'}</span>}</div>
         {currentVariant ? <div className="script-text">{currentVariant.blocks.map(block =>
           <div key={block.id} className="script-block">{block.text}
             {block.claim_id && <button type="button" className="quiet" disabled={disabled || ended}
@@ -85,7 +86,7 @@ export default function HostRoom({ id, access }: { id: string; access: RoleToken
               {state.coverage[block.claim_id]?.status === 'COVERED' ? '已讲 · 撤回' : '标为已讲'}
             </button>}
           </div>)}</div> : <p className="muted">选择起始段落后开始计时。</p>}
-        <h3>段落顺序</h3>
+        {!quick && <><h3>段落顺序</h3>
         <div className="segment-list">{plan.segments.map(segment => {
           const speaker = plan.members.find(member => member.id === segment.speaker_id)?.display_name;
           return <button key={segment.id} className={state.cursor === segment.id ? 'segment current' : 'segment'}
@@ -97,16 +98,16 @@ export default function HostRoom({ id, access }: { id: string; access: RoleToken
             <span>{String(segment.order + 1).padStart(2, '0')}</span> {speaker}
             <small>{segment.variants.find(item => item.kind === 'full')?.blocks[0]?.text.slice(0, 24)}</small>
           </button>;
-        })}</div>
+        })}</div></>}
         {preview && <section className="transcript-preview"><h3>现场转录</h3><p>{preview}</p></section>}
       </section>
       <section className="room-panel clock-panel">
-        <div className="panel-heading"><h2>团队计时</h2><span>{formatClock(plan.total_ms)} 预算</span></div>
+        <div className="panel-heading"><h2>{quick ? '试讲计时' : '团队计时'}</h2><span>{formatClock(plan.total_ms)} 预算</span></div>
         <output className="room-clock" aria-label="演讲已用时间">{formatClock(elapsed)}</output>
         <div className="meter"><span style={{ width: Math.min(100, 100 * elapsed / plan.total_ms) + '%' }} /></div>
         <p className="muted">{elapsed > plan.total_ms ? '已超时 ' + formatClock(elapsed - plan.total_ms)
           : '剩余 ' + formatClock(plan.total_ms - elapsed)}</p>
-        {team && !ended && <p className="muted">预计还需 {formatClock(team.low_ms)}–{formatClock(team.high_ms)}
+        {team && !ended && (!quick || team.confidence !== 'LOW') && <p className="muted">预计还需 {formatClock(team.low_ms)}–{formatClock(team.high_ms)}
           {' · '}{team.confidence === 'LOW' ? '先验估计 / 样本不足' : team.confidence === 'HIGH' ? '样本充分' : '样本已达基线'}</p>}
         {team && team.confidence !== 'LOW' && !ended && <p className="muted">当前估算语速
           {plan.language !== 'en' && ' · ' + Math.round(team.pace.zh) + ' 字/分'}
@@ -124,27 +125,29 @@ export default function HostRoom({ id, access }: { id: string; access: RoleToken
           </button>}
           {running && <button className="primary" disabled={disabled} onClick={() => dispatch('session.pause')}>暂停</button>}
           {paused && <button className="primary" disabled={disabled} onClick={() => dispatch('session.resume')}>继续演讲</button>}
-          {running && team && team.confidence !== 'LOW' && <button disabled={disabled}
+          {!quick && running && team && team.confidence !== 'LOW' && <button disabled={disabled}
             onClick={() => dispatch('schedule.request')}>重新计算调整</button>}
           {(running || paused) && <button disabled={disabled}
-            onClick={() => { if (window.confirm('结束本次演讲并保存历史？')) void dispatch('session.end'); }}>结束演讲</button>}
+            onClick={() => { if (window.confirm(quick ? '结束本次试讲并保存复盘？' : '结束本次演讲并保存历史？')) void dispatch('session.end'); }}>
+            {quick ? '结束试讲' : '结束演讲'}
+          </button>}
         </div>
-        {(running || paused) && <label className="field">当前发言人
+        {!quick && (running || paused) && <label className="field">当前发言人
           <select disabled={disabled} value={state.active_speaker ?? ''} onChange={event =>
             dispatch('speaker.set', { speaker_id: event.target.value, reason: '主持手动确认' })}>
             {plan.members.map(member => <option value={member.id} key={member.id}>{member.display_name}</option>)}
           </select>
         </label>}
-        <h3>成员用时</h3>
+        {!quick && <><h3>成员用时</h3>
         <ul className="budget-list">{plan.members.map(member => <li key={member.id}>
           <span>{member.display_name}{state.active_speaker === member.id && <small>当前</small>}</span>
           <span>{formatClock(state.used_ms[member.id] + (running && state.active_speaker === member.id
             ? Math.max(0, elapsed - state.elapsed_ms) : 0))} / {formatClock(state.budget_ms[member.id])}</span>
-        </li>)}</ul>
+        </li>)}</ul></>}
       </section>
     </div>
     {!ended && <div className="host-actions"><AudioPanel ref={audioControls} state={state} access={access} connected={connected}
-      disabled={disabled} dispatch={dispatch} /></div>}
-    <HostActions plan={plan} state={{ ...state, elapsed_ms: elapsed }} access={access} disabled={disabled} dispatch={dispatch} />
+      disabled={disabled} dispatch={dispatch} quick={quick} /></div>}
+    {!quick && <HostActions plan={plan} state={{ ...state, elapsed_ms: elapsed }} access={access} disabled={disabled} dispatch={dispatch} />}
   </main>;
 }

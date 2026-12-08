@@ -153,8 +153,34 @@ button,.button {
 .topbar-end {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
   font-size: .85rem;
+}
+
+.quick-entry {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(2rem, 8vw, 5rem) 1.2rem;
+}
+
+.quick-entry h1 {
+  margin: 0 0 .4rem;
+  letter-spacing: -.04em;
+}
+
+.quick-entry textarea {
+  resize: vertical;
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+.quick-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .9rem;
 }
 
 .entry {
