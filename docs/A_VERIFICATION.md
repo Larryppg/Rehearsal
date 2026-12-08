@@ -26,3 +26,13 @@ python src/scripts/check_browser_audio.py --manifest data/public-asr/manifest.js
 ## 现场验收待测
 
 按 [TESTING](TESTING.md) 使用经同意的团队讲稿、实际麦克风以及至少两台物理设备。还需四终端连续十分钟的局域网延迟数据、真实交接和超时提案的多人批准、独立预测误差点及留出覆盖与身份指标。公开录音使用文件输入，且离线延迟是代理指标。M4/G2/G4/G5 保持待验收。
+
+## 快速试讲 · 公开录音回放通过（2026-12-08）
+
+- 在本机 8010 用正常的主持入口粘贴讲稿并点击「开始试讲」。确认原稿显示、计时启动、开麦前显示「当前仅计时」。单独确认同意后，Chromium 虚拟麦克风将原有 AISHELL-1 中文 2 段和 LibriSpeech 英文 2 段按原速送入本地 Sherpa-ONNX。
+- 开麦显示「已在听」，现场转录区先后显示中文和英文。结束前收到 4 条最终转录；结束后在该次复盘的「语音」筛选中逐条核对，中文 2 条、英文 2 条。音频缺口 0 次，原音保存 0 份。应用会话的 `REAL` 字段表示走正常试讲入口，本次输入设备是虚拟麦克风。
+- 拼接录音总长 39.049 秒，含段间留白和尾部静音。在本机忽略目录保留 `data/public-asr/quick-rehearsal-bilingual.wav`、`data/public-asr/quick-rehearsal-script.txt`、`data/public-asr/manifest.json`。结果和素材哈希见 `data/reports/quick-rehearsal-public-audio.json`，现场及复盘截图位于同一目录。 [本次快速试讲复盘](http://127.0.0.1:8010/sessions/332bb9daea0479e38df0b164ef4b754f/replay)
+
+## 快速试讲 · 物理麦克风验收待测
+
+使用正常浏览器和电脑实际麦克风，确认当前输入设备后亲自读一段中文和一段英文。先核对计时及「当前仅计时」，明确同意并开麦后核对「已在听」和两种语言的现场转录，结束后在本次复盘切到「语音」逐条核对。本次记录未使用物理麦克风，也未采集参与者现场人声。

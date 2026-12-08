@@ -50,3 +50,8 @@
 - A15.2 DONE。Windows 上 `npm --prefix src/apps/web run build`、`python -m pytest src/tests -q`（79 passed）均退出 0。新增回归验证粘贴原稿后一次点击开场、默认 300 秒、跨请求幂等、失败事务回滚、无麦克风时持续计时并打开本次复盘。现有项目工作台流程一并通过回归。
 - Chromium 虚拟麦克风使用本地合成 PCM 驱动真实 Sherpa-ONNX，观察到「当前仅计时」→「已在听」→「当前仅计时」，出现实际转录，并完成无原音落盘的复盘。证据位于 `data/reports/quick-rehearsal-mic.json`。
 - 已检查 8010 的项目实例无进行中或暂停的会话，按原启动脚本重载。现有本机入口返回健康响应，OpenAPI 已列出快速试讲接口。
+
+## 2026-12-08 · 快速试讲公开录音复测
+
+- 复用原先 AISHELL-1 与 LibriSpeech 的 4 段公开录音，在本机 8010 经快速试讲入口及 Chromium 虚拟麦克风完成回放，验收脚本退出 0。开麦时两种语言均实际显示在现场转录区。4 条最终转录全部在同一次复盘的语音列表逐条核对，中文 2 条、英文 2 条。音频缺口 0 次，原音落盘 0 份。
+- 复测材料位于 `data/public-asr/quick-rehearsal-bilingual.wav`（39.049 秒）和同目录 `quick-rehearsal-script.txt`，详情见 `data/reports/quick-rehearsal-public-audio.json` 及 [A 主线验证](docs/A_VERIFICATION.md)。物理麦克风与现场验收独立保留待测状态。
