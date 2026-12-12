@@ -136,6 +136,9 @@ class Transition:
         self.events: list[DOC] = []
 
     def emit(self, kind: str, **payload) -> None:
+        if (kind == "speaker.changed" and payload["speaker_id"] != self.state["active_speaker"]
+                and self.state["audio_consent"]):
+            self.emit("audio.consent_changed", allowed=False, record_audio=False)
         event = envelope(self.state, kind, payload, self.actor)
         self.state = apply_event(self.state, event)
         self.events.append(event)

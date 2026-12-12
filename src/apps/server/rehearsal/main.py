@@ -73,9 +73,14 @@ def create_app(dist: Path = WEB_DIST, data_path: Path | None = None,
         app.state.rooms = rooms
         app.state.credentials = Credentials(repo, local_launch)
         app.state.control = ControlStreams(rooms)
-        rooms.publish = app.state.control.publish
         rooms.notify = lambda room, text: app.state.control.ephemeral(room, "schedule.notice", text)
         app.state.audio = Audio(rooms, app.state.control, path.parent)
+
+        def publish(events, state):
+            app.state.audio.on_commit(events, state)
+            app.state.control.publish(events, state)
+
+        rooms.publish = publish
 
         async def checkpoint():
             while True:

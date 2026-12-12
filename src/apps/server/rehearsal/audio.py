@@ -20,10 +20,11 @@ LOCAL_PROVIDERS = {"sherpa_onnx": SherpaSpeech}
 TEST_AUDIO_SOURCE = "test-audio-file"
 
 
-@dataclass(frozen=True)
+@dataclass
 class Lease:
     epoch: int
     start_ms: int
+    revoked: bool = False
 
 
 class Audio:
@@ -40,11 +41,17 @@ class Audio:
     def healthy(self) -> bool:
         return self.provider is not None and available(self.model)
 
+    def on_commit(self, events: list[dict], state: dict) -> None:
+        lease = self.leases.get(state["session_id"])
+        if lease and any(e["type"] == "audio.consent_changed" for e in events):
+            lease.revoked = True
+
     def permitted(self, room: str, lease: Lease | None = None):
         state = self.rooms.snapshot(room)
         require(state["phase"] == "RUNNING" and state["audio_consent"],
                 "FORBIDDEN", "请先征得参与者同意，再开始演讲和采音")
         if lease is not None:
+            require(not lease.revoked, "FORBIDDEN", "采音授权已变更，请重新开启")
             require(self.leases.get(room) == lease, "INVALID_STATE", "音频连接已变更")
         return state
 

@@ -58,6 +58,10 @@ export default function AudioPanel({ state, access, connected, disabled, dispatc
     setActivity('idle');
   }
   useImperativeHandle(ref, () => ({ flush: () => finish(true) }));
+  useEffect(() => {
+    setRecord(false);
+    void finish(false);
+  }, [state.active_speaker]);
 
   useEffect(() => {
     if (!permitted) void finish(false);
