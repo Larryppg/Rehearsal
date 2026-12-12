@@ -17,6 +17,7 @@ from .security import origin_allowed
 
 router = APIRouter()
 LOCAL_PROVIDERS = {"sherpa_onnx": SherpaSpeech}
+TEST_AUDIO_SOURCE = "test-audio-file"
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,7 @@ async def capture(ws: WebSocket, room: str):
                     audio.outputs(room, lease, await asyncio.to_thread(provider.flush), result_ids)
                     return
                 offset, pcm = frame
+                keep_recording = snapshot["record_audio"] and source_id != TEST_AUDIO_SOURCE
                 if offset != processed:
                     gap = {"source_id": source_id, "epoch": lease.epoch,
                            "start_ms": connect_clock + processed // 16, "end_ms": connect_clock + offset // 16}
@@ -153,10 +155,10 @@ async def capture(ws: WebSocket, room: str):
                         recording.finish(audio.rooms.repo, room)
                         recording = None
                     audio.mark(room, "STREAMING", "已恢复音频输入")
-                elif recording is not None and not snapshot["record_audio"]:
+                elif recording is not None and not keep_recording:
                     recording.finish(audio.rooms.repo, room)
                     recording = None
-                if snapshot["record_audio"]:
+                if keep_recording:
                     if recording is None:
                         recording = Recording(audio.media_root, room, connect_clock + offset // 16)
                     recording.append(pcm, connect_clock + (offset + len(pcm) // 2) // 16)

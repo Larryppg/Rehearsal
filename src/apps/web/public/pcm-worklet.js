@@ -5,6 +5,15 @@ class RehearsalPcm extends AudioWorkletProcessor {
     this.seq = 0;
     this.index = 0;
     this.allocate();
+    this.port.onmessage = ({ data }) => {
+      if (data !== 'flush') return;
+      if (this.index) {
+        const tail = this.frame.slice(0, 8 + this.index * 2);
+        this.port.postMessage(tail, [tail]);
+        this.index = 0;
+      }
+      this.port.postMessage('flushed');
+    };
   }
 
   allocate() {

@@ -3,6 +3,7 @@ import type {
   EventEnvelope, ReplayBundle, RoleToken, SessionSnapshot,
 } from '../../../../packages/contracts/types';
 import { api, formatClock, message } from './api';
+import { TEST_AUDIO_SOURCE } from './audioFile';
 
 const labels: Record<string, string> = {
   'session.created': '创建会话', 'session.phase': '演讲阶段', 'speaker.changed': '发言人交接',
@@ -100,7 +101,8 @@ export default function Replay({ id, access }: { id: string; access: RoleToken }
   function description(event: EventEnvelope) {
     switch (event.type) {
       case 'session.phase': return phases[event.payload.phase];
-      case 'speech.final': return title(event.payload.confirmed_speaker) + ' · ' + event.payload.chunk.text;
+      case 'speech.final': return (event.payload.chunk.source_id === TEST_AUDIO_SOURCE ? '测试音频文件' :
+        title(event.payload.confirmed_speaker)) + ' · ' + event.payload.chunk.text;
       case 'speaker.changed': return title(event.payload.speaker_id) + ' · ' + event.payload.reason;
       case 'coverage.changed': return (plan.claims.find(claim => claim.id === event.payload.claim_id)?.text ?? '') +
         ' · ' + ({ COVERED: '已讲', UNSEEN: '未讲', UNCERTAIN: '存疑', PARTIAL: '部分' })[event.payload.record.status];
