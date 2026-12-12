@@ -1,0 +1,100 @@
+{
+  "session_id": "sess1",
+  "phase": "RUNNING",
+  "seq": 5,
+  "source": "SIMULATION",
+  "elapsed_ms": 4000,
+  "state_rev": 3,
+  "active_speaker": "a",
+  "identity_state": "ACTIVE",
+  "track_state": "MANUAL",
+  "member_id": "a",
+  "cursor": "s1",
+  "own_segments": [
+    {
+      "id": "s1",
+      "order": 0,
+      "speaker_id": "a",
+      "slide_ids": [
+        "p1"
+      ],
+      "claim_ids": [
+        "c1",
+        "c2"
+      ],
+      "variants": [
+        {
+          "id": "s1full",
+          "kind": "full",
+          "blocks": [
+            {
+              "id": "s1b0",
+              "text": "The system keeps mandatory claims intact.",
+              "claim_id": "c1",
+              "units": {
+                "zh": 0,
+                "en": 6
+              }
+            },
+            {
+              "id": "s1b1",
+              "text": "We also describe a historical example.",
+              "claim_id": "c2",
+              "units": {
+                "zh": 0,
+                "en": 6
+              }
+            }
+          ],
+          "status": "APPROVED",
+          "reviewed_by": "host",
+          "reviewed_at": "2026-12-07T00:00:00Z",
+          "transition": ""
+        },
+        {
+          "id": "s1short",
+          "kind": "short",
+          "blocks": [
+            {
+              "id": "s1b0",
+              "text": "The system keeps mandatory claims intact.",
+              "claim_id": "c1",
+              "units": {
+                "zh": 0,
+                "en": 6
+              }
+            }
+          ],
+          "status": "APPROVED",
+          "reviewed_by": "host",
+          "reviewed_at": "2026-12-07T00:00:00Z",
+          "transition": ""
+        }
+      ]
+    }
+  ],
+  "own_selected_variants": {
+    "s1": "s1full"
+  },
+  "own_coverage": {
+    "c2": {
+      "status": "UNSEEN",
+      "evidence_chunk_ids": [],
+      "actor_id": null,
+      "reason": ""
+    },
+    "c1": {
+      "status": "COVERED",
+      "evidence_chunk_ids": [
+        "chunk1"
+      ],
+      "actor_id": "host",
+      "reason": ""
+    }
+  },
+  "budget_ms": 150000,
+  "used_ms": 4000,
+  "entry_eta_ms": 0,
+  "proposal": null,
+  "eta": null
+}

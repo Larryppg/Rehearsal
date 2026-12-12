@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "../../packages/contracts/types.ts"]
+  "include": ["src", "standalone", "../../packages/contracts/types.ts"]
 }
