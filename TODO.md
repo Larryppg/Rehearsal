@@ -429,12 +429,12 @@
 - 交付物: 快速试讲入口、复盘来源标记和浏览器验收记录。
 - 后续关联任务: A21。
 
-### [ ] A15.4 · 离线路演与快速试讲素材 （可选）
+### [x] A15.4 · 离线路演与快速试讲素材 （可选）
 - Task ID: A15.4
 - Owner: A
 - Priority: P1
 - Stage: M5
-- Status: IN_PROGRESS
+- Status: DONE
 - Dependencies: A15.3
 - Objective: 在没有服务、登录、网络与采音权限时也可展示四人路演案例，并提供单人试讲样稿。
 - 必读文档: AGENTS.md、product/demo.md、docs/A_VERIFICATION.md、docs/UX_SPEC.md。
@@ -508,6 +508,146 @@
 - 失败后的备选方案: 使用原手动录入和审批。
 - 交付物: 页面、浏览器测试与演示说明。
 - 后续关联任务: A21 另验。
+
+### [x] A15.7 · 首页与 60 秒四人路演主线
+- Task ID: A15.7
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.6
+- Objective: 让首次访问者看到超时风险、具体删改和确认结果，并直接找到团队排练。
+- 必读文档: AGENTS.md、docs/UX_DELIVERY.md、docs/UX_SPEC.md、docs/FAILURE_POLICY.md。
+- 允许修改的文件: src/apps/web/src/main.tsx、src/apps/web/src/base/QuickRehearsal.tsx、src/apps/web/src/base/style.css、src/apps/web/src/demo/、src/apps/web/standalone/、product/interactive/、README.md、src/tests/e2e/test_a15_{5,6,7}.py、docs/a15-7/、docs/DECISIONS.md、本任务状态与进度。
+- 实现要求: 首页区分登录态。站内与单文件共用黑客松自习室案例，旧星际多角色体验移入自由探索，保留原测试行为。
+- 设计约束: 保留服务端权限、审批、隐私和原有功能，模拟隔离，不改变 M4 或上游状态。
+- 输入与输出: 四人时间和审核稿节选 → 风险、成员对照、最后一票、分支结果及排练入口。
+- 异常处理: 无声有字幕，拒绝或到期不换稿，退出返回原草稿。
+- 测试命令: node src/apps/web/standalone/export-demo.mjs、npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/e2e/test_a15_5.py src/tests/e2e/test_a15_6.py src/tests/e2e/test_a15_7.py src/tests/e2e/test_a15_2.py -q --browser-channel msedge、python src/scripts/validate_bundle.py、git diff --check。
+- 验收标准: 两种首页与断网文件可直接观看，决策帧至多 5 个可见按钮，接管不代投，手机可用，模拟全程标识、无业务请求或采音。
+- 失败后的备选方案: 按 README 指向现有离线路演，保留旧互动入口。
+- 交付物: 首页、可双击单文件、分支截图和测试记录。
+- 后续关联任务: A15.8、A15.9。
+
+### [x] A15.8 · 三步引导准备团队排练
+- Task ID: A15.8
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.7,A15,A07,A16
+- Objective: 减少建房前反复切换，保留逐份审核和定稿确认。
+- 必读文档: AGENTS.md、docs/UX_DELIVERY.md、docs/UX_SPEC.md、docs/FAILURE_POLICY.md。
+- 允许修改的文件: src/apps/web/src/main.tsx、src/apps/web/src/base/QuickRehearsal.tsx、src/apps/web/src/base/Workbench.tsx、src/apps/web/src/base/Setup*、src/apps/web/src/base/style.css、src/tests/e2e/test_a15_8.py、README.md、docs/a15-8/、docs/DECISIONS.md、本任务状态与进度。
+- 实现要求: 准备讲稿、确认分工、邀请开始，复用项目与房间接口。审核完定位下一份，保留高级编辑。
+- 设计约束: 保留服务端权限、审批、隐私和原有功能，模拟隔离，不改变 M4 或上游状态。
+- 输入与输出: 空白、粘贴或四人样稿 → 已核定的分工、可邀请的房间。
+- 异常处理: 未保存、时间差额、未审、保存或建房失败可恢复，不能绕过冻结或重复建房。
+- 测试命令: npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/e2e/test_a15_8.py src/tests/e2e/test_a15.py src/tests/e2e/test_a15_2.py src/tests/e2e/test_a16.py src/tests/e2e/test_a16_3.py -q --browser-channel msedge、python src/scripts/validate_bundle.py、git diff --check。
+- 验收标准: 登录首页到样稿首份可核对稿件至多 3 次点击，完整稿单独可练，7 份全审无需逐次跳树，拒绝授权仍可手动。
+- 失败后的备选方案: 保留原工作台完整操作。
+- 交付物: 引导页、点击数对照、异常回归。
+- 后续关联任务: A16.4。
+
+### [x] A16.4 · 主持与候场成员首屏减负
+- Task ID: A16.4
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A16,A17
+- Objective: 用既有基础角色数据突出当前发言、时间风险和待确认动作。
+- 必读文档: AGENTS.md、docs/UX_DELIVERY.md、docs/UX_SPEC.md、docs/FAILURE_POLICY.md。
+- 允许修改的文件: src/apps/web/src/base/HostRoom.tsx、src/apps/web/src/base/HostActions.tsx、src/apps/web/src/base/RoomViews.tsx、src/apps/web/src/base/TeamBrief.tsx、src/apps/web/src/base/style.css、src/apps/web/src/base/teamBrief.css、src/tests/e2e/test_a16_4.py、docs/a16-4/、docs/DECISIONS.md、本任务状态与进度。
+- 实现要求: 主持优先风险和发言，成员优先上台时间、删改、下一句和投票。时间轴与完整对照可展开。
+- 设计约束: 保留服务端权限、审批、隐私和原有功能，模拟隔离，不改变 M4 或上游状态。
+- 输入与输出: 既有角色视图 → 适合现场使用的本机首屏。仅调整布局文案，不接管 A16.1–A16.3 的同步、算法和验收。
+- 异常处理: 低置信度不报精确预测，过期、撤回、拒绝或断线不误换稿。
+- 测试命令: npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/e2e/test_a16_4.py src/tests/e2e/test_a16.py src/tests/e2e/test_a16_1.py src/tests/e2e/test_a16_2.py src/tests/e2e/test_a16_3.py src/tests/e2e/test_a17.py -q --browser-channel msedge、python src/scripts/validate_bundle.py、git diff --check。
+- 验收标准: 主持 1280×720、成员 390×844 关键操作不滚动，模拟上台倒计时与提案期限可区分，增强关闭可用，投影无私密信息。
+- 失败后的备选方案: 还原原基础布局，保持权限与服务端提交逻辑。
+- 交付物: 双窗口对照截图、键盘和失效状态回归。
+- 后续关联任务: A15.9，A21 独立实测。
+
+### [x] A15.9 · 路演材料一致性及真实能力举证
+- Task ID: A15.9
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.7,A15.4,A15.3,A16.4
+- Objective: 从主故事过渡到可复验的真实产品操作。
+- 必读文档: AGENTS.md、docs/UX_DELIVERY.md、docs/UX_SPEC.md、docs/FAILURE_POLICY.md。
+- 允许修改的文件: product/roadshow/、product/demo.md、README.md、src/tests/e2e/test_a15_9.py、docs/a15-9/、docs/DECISIONS.md、本任务状态与进度。
+- 实现要求: 校对备用 HTML、PPT 备注和试讲稿。分别给出模拟、合成样音本地识别、双窗口同步与多人实测的依据及限制。
+- 设计约束: 保留服务端权限、审批、隐私和原有功能，模拟隔离，不改变 M4 或上游状态。
+- 输入与输出: 已验证材料 → 同一组分工、数字、必讲句及可复现演示步骤。
+- 异常处理: 模型缺失演示手动功能，现场失败切标明模拟的备用文件。
+- 测试命令: npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/e2e/test_a15_9.py src/tests/e2e/test_a15_4.py src/tests/e2e/test_a15_7.py src/tests/e2e/test_a16_4.py -q --browser-channel msedge、python src/scripts/validate_bundle.py、git diff --check。
+- 验收标准: 逐页核对 PPT 与备注、断网播放，预测与模拟结果分列，所有实测陈述有来源，未验证项明确待验。
+- 失败后的备选方案: 保留已验明的离线材料和限制说明。
+- 交付物: 路演包、证据清单和逐页检查记录。
+- 后续关联任务: A21 仍需独立验收。
+
+### [ ] A18.1 · 用复盘证据指导下一轮练习
+- Task ID: A18.1
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: TODO
+- Dependencies: A18
+- Objective: 让主持能判断拖时段、核对必讲句并找到下一轮练习重点。
+- 必读文档: AGENTS.md、docs/UX_DELIVERY.md、docs/UX_SPEC.md、docs/FAILURE_POLICY.md。
+- 允许修改的文件: src/apps/web/src/base/Replay.tsx、src/apps/web/src/base/style.css、src/tests/e2e/test_a18_1.py、docs/a18-1/、docs/DECISIONS.md、本任务状态与进度。
+- 实现要求: 基于现有复盘记录展示可跳转的证据与建议，保留原时间线和专业入口。
+- 设计约束: 保留服务端权限、审批、隐私和原有功能，模拟隔离，不改变 M4 或上游状态。
+- 输入与输出: 已获授权的复盘 → 可追溯的练习建议。
+- 异常处理: 缺证据时标明无法判断，拒绝录音时不要求音轨。
+- 测试命令: npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/e2e/test_a18_1.py src/tests/e2e/test_a16_3.py -q --browser-channel msedge、python src/scripts/validate_bundle.py、git diff --check。
+- 验收标准: 每条判断可查来源，推断、定稿与缺失分开，不改历史，不扩大音频权限。
+- 失败后的备选方案: 保留基础时间线和手动核对。
+- 交付物: 复盘摘要、缺失证据与权限测试。
+- 后续关联任务: A21 独立验收。
+
+### [x] A15.10 · 现场协作路演
+- Task ID: A15.10
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A16.4,A15.8
+- Objective: 用真实排练展示项目自身、各端权限与可复核工程量。
+- 允许修改的文件: src/apps/web/src/main.tsx、src/apps/web/src/base/、src/apps/web/vite.config.ts、src/tests/e2e/test_a15_10.py、docs/a15-10/、README.md、TODO.md、PROGRESS.md、docs/DECISIONS.md。
+- 必读文档: AGENTS.md、docs/a15-10/README.md、docs/CONTRACTS.md、docs/TESTING.md。
+- 实现要求: 主持审核三段四稿后建房，分别邀请讲者和投影。主持提议缩短 15 秒，讲者独立选择同意或拒绝，结束后回看本场事件。
+- 设计约束: 既有服务器权限和确认规则保持不变。投影隔离，主持不能代为确认，手动计时与语音预测分开。
+- 输入与输出: 示例讲稿、角色邀请和实际操作生成会话事件、预算和复盘。
+- 异常处理: 拒绝或超时保留原稿。支持撤回、重提、刷新恢复，邀请凭据不能出现在投影上。
+- 测试命令: 「npm --prefix src/apps/web run build」及「python -m pytest src/tests/e2e/test_a15_10.py -q --browser-channel msedge」。
+- 验收标准: 验证讲者同意、拒绝、投影隔离、复盘和独立窗口的主持权限隔离。
+- 失败后的备选方案: 返回完整主持台或离线模拟演示，说明真实协作未验证。
+- 交付物: 现场协作路演入口、端到端测试与 docs/a15-10/README.md。
+- 后续关联任务: A21 真实设备与语音验收单独进行。
+
+### [x] A15.11 · 全场多角色操作与本机音频交接
+- Task ID: A15.11
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.10
+- Objective: 总控可切换角色；独立分享体验；发言交接重置采音和保留选择。
+- 允许修改的文件: src/apps/web/、src/packages/session-core/、src/apps/server/rehearsal/{audio,main}.py、src/tests/e2e/test_a15_11.py、src/tests/unit/test_a15_11_consent.py、product/director/、docs/a15-11/、README.md、TODO.md、PROGRESS.md、docs/DECISIONS.md。
+- 必读文档: AGENTS.md、docs/a15-11/README.md、docs/a15-10/README.md、docs/CONTRACTS.md、docs/TESTING.md。
+- 实现要求: 在服务端演示房切换角色，支持离线分享页。操作视角和台上发言人分别控制，换发言人后重新选择本机采音方式。
+- 设计约束: 录音默认关闭。本机音频留在当前设备，角色授权保持隔离。离线模拟与服务器会话分开说明。
+- 输入与输出: 角色选择、发言人交接和明确的音频选择，输出分角色视图、本场事件及用户主动保留的本机片段。
+- 异常处理: 拒绝授权或缺少设备可继续手动演示，换人停采并重置授权。
+- 测试命令: 「npm --prefix src/apps/web run build」及「python -m pytest src/tests/unit/test_a15_11_consent.py src/tests/e2e/test_a15_11.py src/tests/e2e/test_a15_10.py -q」。
+- 验收标准: 构建通过，断网分享页及服务端多角色可切换，交接后旧音轨停止，A15.10 回归通过。
+- 失败后的备选方案: 关闭本机音频，使用现场路演独立窗口和手动计时。
+- 交付物: 总控、分享页、授权交接测试及 docs/a15-11/README.md。
+- 后续关联任务: A21 的真实设备验收另行记录。
 
 ### [x] A16 · 基础本机主控与成员视图
 - Task ID: A16
