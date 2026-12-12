@@ -3,7 +3,7 @@ import os
 import re
 from uuid import uuid4
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
 from rehearsal_compiler import freeze_plan, prepare_draft, review_plan
@@ -11,6 +11,7 @@ from rehearsal_core import Transition, require
 from src.packages.contracts import ERROR_HTTP, SCHEMA, validate
 
 from .http_support import bearer, body, client_ip, fields
+from .launch_ticket import LOOPBACK
 from .media import stage_removal
 from .projection import view_for
 from .security import iso
@@ -41,6 +42,31 @@ async def login(request: Request):
     data = await body(request, "HostAuthRequest")
     token = validate("RoleToken", credentials.login(data["secret"]))
     return {key: token[key] for key in ("token", "expires_at")}
+
+
+@router.post("/auth/host/startup", include_in_schema=False)
+async def startup_login(request: Request):
+    _, credentials = services(request)
+    launch = credentials.local_launch
+    headers = request.headers
+    require(
+        launch is not None and os.getenv("APP_ENV") != "production"
+        and client_ip(request) == LOOPBACK and request.url.scheme == "http"
+        and headers.getlist("host") == [launch.authority] and headers.getlist("origin") == [launch.origin]
+        and not any(name in {"forwarded", "x-real-ip"} or name.startswith("x-forwarded-") for name in headers),
+        "FORBIDDEN", "请在主持电脑上双击 START.bat，或使用主持密钥登录",
+    )
+    credentials.limit("startup", LOOPBACK)
+    data = fields(await body(request), ticket=str)
+    token = validate("RoleToken", credentials.redeem_launch(launch, data["ticket"]))
+    return {key: token[key] for key in ("token", "expires_at")}
+
+
+@router.post("/auth/host/logout", status_code=204)
+async def logout(request: Request) -> Response:
+    _, credentials = services(request)
+    credentials.logout_host(bearer(request))
+    return Response(status_code=204)
 
 
 @router.get("/projects")

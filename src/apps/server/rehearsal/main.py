@@ -14,6 +14,7 @@ from src.packages.contracts import ContractError, ERROR_HTTP
 
 from .api import router
 from .audio import Audio, router as audio_router
+from .launch_ticket import LocalLaunch
 from .replay import router as replay_router
 from .realtime import ControlStreams, router as realtime_router
 from .rooms import Rooms
@@ -23,6 +24,24 @@ from .storage import Repository
 VERSION = "0.1.0"
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 logger = logging.getLogger(__name__)
+
+
+def experience_flags() -> dict[str, bool]:
+    """The public UI configuration contains only these switches, never environment data."""
+    disabled = dict.fromkeys(("ENABLE_C_ENHANCED_CONSOLE", "ENABLE_C_REPLAY_STUDIO", "ENABLE_C_COMPARISON"), False)
+    selected = {key: os.getenv(key, "").strip().lower() == "true" for key in disabled}
+    if "ENABLE_C_REPLAY_STUDIO" not in os.environ:
+        selected["ENABLE_C_REPLAY_STUDIO"] = os.getenv("ENABLE_REPLAY_STUDIO", "").strip().lower() == "true"
+    if not any(selected.values()):
+        return disabled
+    try:
+        from src.plugins.experience.flags import EnhancementRegistry
+
+        registry = EnhancementRegistry(flags=selected)
+        return {key: registry.enabled(key) for key in disabled}
+    except Exception:
+        logger.warning("Experience module unavailable. Using baseline views.")
+        return disabled
 
 
 def install_web(app: FastAPI, dist: Path) -> None:
@@ -43,7 +62,8 @@ def install_web(app: FastAPI, dist: Path) -> None:
         raise ContractError("NOT_FOUND", "资源不存在")
 
 
-def create_app(dist: Path = WEB_DIST, data_path: Path | None = None) -> FastAPI:
+def create_app(dist: Path = WEB_DIST, data_path: Path | None = None,
+               *, local_launch: LocalLaunch | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         path = data_path or Path(os.getenv("DATA_DIR", "data")) / "rehearsal.sqlite"
@@ -51,7 +71,7 @@ def create_app(dist: Path = WEB_DIST, data_path: Path | None = None) -> FastAPI:
         rooms = Rooms(repo)
         rooms.recover()
         app.state.rooms = rooms
-        app.state.credentials = Credentials(repo)
+        app.state.credentials = Credentials(repo, local_launch)
         app.state.control = ControlStreams(rooms)
         rooms.publish = app.state.control.publish
         rooms.notify = lambda room, text: app.state.control.ephemeral(room, "schedule.notice", text)
@@ -75,6 +95,11 @@ def create_app(dist: Path = WEB_DIST, data_path: Path | None = None) -> FastAPI:
             repo.close()
 
     app = FastAPI(title="Rehearsal", version=VERSION, lifespan=lifespan)
+    flags = experience_flags()
+
+    @app.get("/api/v1/experience/flags")
+    def ui_flags() -> dict[str, bool]:
+        return flags
 
     @app.middleware("http")
     async def protect_api(request: Request, call_next):
