@@ -1,0 +1,44 @@
+.team-brief {
+  background: #12273b;
+  color: #eff7ff;
+  border: 1px solid #315069;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.team-brief small, .team-brief summary { color: #bfd3e4; font-size: .9rem; }
+.team-brief summary { margin-top: 10px; cursor: pointer; }
+.team-brief strong, .script-change { color: #84ebce; }
+.team-brief a { color: #9cdcff; }
+.script-panel .script-text { max-height: 48vh; overflow: auto; }
+.team-brief em, .script-change del { color: #ffd08b; font-style: normal; }
+.brief-head { display: flex; gap: 8px 24px; align-items: baseline; flex-wrap: wrap; }
+.brief-head strong { font-size: clamp(1.15rem, 2vw, 1.65rem); }
+.brief-row { display: grid; grid-template-columns: 5em minmax(0,1fr); margin: 10px 0; align-items: center; }
+.brief-track { display: flex; background: repeating-linear-gradient(125deg,#694d33 0 5px,#473624 5px 10px); }
+.brief-track > * { background: #225875; text-align: center; padding: 6px 0; overflow: hidden; white-space: nowrap; }
+.brief-track > :nth-child(even) { background: #18635f; }
+.brief-track > .brief-reserve { background: #72889a; }
+.brief-track > span { text-overflow: ellipsis; }
+.script-change { overflow-wrap: anywhere; }
+.room-dark .host-decision { margin-bottom: 16px; padding: 16px 20px; }
+.host-decision > p, .host-decision .room-actions { margin: 8px 0; }
+.host-decision .protected-claim { color: #84ebce; }
+.host-decision .budget-list { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.host-decision .budget-list li { border: none; padding: 4px 0; }
+.budget-change { color: #fff; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.room-dark .clock-panel:has(.proposal-card) .room-clock { font-size: 2.6rem; }
+.clock-panel .proposal-card { border-top: 1px solid #365368; }
+.clock-panel .proposal-card h3 { margin-top: 12px; }
+@media(min-width: 900px) {
+  .room-dark:has(.team-brief) .room-title { margin: 8px 0 14px; align-items: center; }
+  .room-dark:has(.team-brief) .room-title h1 { font-size: 1.65rem; }
+  .host-decision .room-actions { justify-content: flex-end; margin-bottom: 0; }
+  .room-dark .host-decision { border-left: 4px solid #84ebce; }
+}
+@media(max-width: 680px) {
+  .brief-row { display: block; }
+  .brief-track { font-size: .78rem; }
+}

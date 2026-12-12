@@ -1,7 +1,11 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, lazy, useState } from 'react';
 import type { Command, CommandResult, MemberView, PublicView, RoleToken } from '../../../../packages/contracts/types';
 import { api, formatClock, message, uid } from './api';
 import { phaseLabel, useRoom } from './connection';
+import { ScriptChange } from './TeamBrief';
+import { ExperienceSlot } from './ExperienceSlot';
+
+const Console = lazy(() => import('../enhanced/Console'));
 
 export function JoinRoom({ onJoin }: { onJoin: (room: string, access: RoleToken) => void }) {
   const [params] = useState(() => new URLSearchParams(location.hash.slice(1)));
@@ -71,12 +75,8 @@ export function MemberRoom({ id, access }: { id: string; access: RoleToken }) {
       setBusy(false);
     }
   }
-  return <main className="room-shell room-dark">
-    <div className="room-title"><div><h1>成员提词</h1><p>{mine ? '轮到你发言' : phaseLabel[state.phase]}</p></div>
-      <div className="status-pill" data-connected={online}>{online ? '已同步' : '离线估计'}</div></div>
-    {state.source === 'SIMULATION' && <p className="alert">SIMULATION</p>}
-    {(error || notice) && <p className="alert" role="alert">{notice || error}</p>}
-    <div className="room-grid">
+  const stale = !!proposal && (proposal.expires_ms <= elapsed || proposal.basis_state_rev !== state.state_rev);
+  const baseline = <div className="room-grid">
       <section className="room-panel">
         <div className="panel-heading"><h2>{segment ? '当前段落' : '我的讲稿'}</h2></div>
         {(segment ? [segment] : state.own_segments).map(item => <div className="script-text" key={item.id}>
@@ -86,29 +86,49 @@ export function MemberRoom({ id, access }: { id: string; access: RoleToken }) {
           onClick={() => dispatch('speaker.request', { speaker_id: state.member_id, reason: '成员已准备发言' })}>申请发言</button>}
       </section>
       <section className="room-panel clock-panel">
+        {mine && live && online && state.identity_state === 'ACTIVE' && <p>轮到你发言</p>}
         <div className="panel-heading"><h2>我的剩余预算</h2><span>{formatClock(state.budget_ms)} 总预算</span></div>
         <output className="room-clock">{formatClock(state.budget_ms - ownTime)}</output>
-        {!mine && state.entry_eta_ms !== null && <p className="muted">预计 {formatClock(state.entry_eta_ms)} 后登场</p>}
-        {state.eta && <p className="muted">预计需时 {formatClock(state.eta.low_ms)}–{formatClock(state.eta.high_ms)}</p>}
+        {online && !mine && state.entry_eta_ms !== null && <p className="muted">按讲稿估算约 {formatClock(state.entry_eta_ms)} 后登场</p>}
+        {online && state.eta && <p className="muted">{state.eta.confidence === 'LOW' || state.eta.basis_state_rev !== state.state_rev
+          ? '语速样本不足或估计待更新'
+          : <>预计需时 {formatClock(state.eta.low_ms)}–{formatClock(state.eta.high_ms)}</>}</p>}
         {openProposal && <div className="proposal-card">
-          <h3>请确认我的调整</h3>
-          <p>{formatClock(state.budget_ms)} → {formatClock(proposal.own_budget_ms)}</p>
+          <div className="panel-heading"><h3>请确认我的调整</h3>
+            {!stale && online && <span>剩余 {Math.ceil((proposal.expires_ms - elapsed) / 1000)} 秒</span>}
+          </div>
+          <strong className="budget-change">{formatClock(state.budget_ms)} → {formatClock(proposal.own_budget_ms)}</strong>
           {state.own_segments.filter(item => state.own_selected_variants[item.id] !== proposal.own_selected_variants[item.id]).map(item => {
             const variant = item.variants.find(part => part.id === proposal.own_selected_variants[item.id]);
-            return <details key={item.id}><summary>查看第 {item.order + 1} 段新稿</summary>
+            return <div key={item.id}>
+              <ScriptChange before={selected(item)} after={variant} />
+              <details><summary>查看第 {item.order + 1} 段新稿</summary>
               <p>当前：{selected(item)?.blocks.map(block => block.text).join(' ')}</p>
-              <p>调整后：{variant?.blocks.map(block => block.text).join(' ') || '跳过此段'}</p>
-            </details>;
+              {selected(item)?.transition && <p>当前过渡语：{selected(item)?.transition}</p>}
+              <p>调整后：{variant ? variant.blocks.map(block => block.text).join(' ') || '跳过此段' : '稿件不可用'}</p>
+              {variant?.transition && <p>调整后过渡语：{variant.transition}</p>}
+            </details></div>;
           })}
+          <p role="status">{!online ? '连接中断，请重连后核对' : stale ? '调整已失效，请等待同步' :
+            proposal.own_ack ? '等待其他人确认，继续用原稿' : '主持和受影响成员确认并同步后才换稿'}</p>
           <div className="room-actions">
-            <button className="primary" disabled={!online || busy || proposal.own_ack}
+            <button className="primary" disabled={stale || !online || busy || proposal.own_ack}
               onClick={() => dispatch('proposal.approve', { proposal_id: proposal.id })}>{proposal.own_ack ? '已确认' : '确认调整'}</button>
-            <button disabled={!online || busy} onClick={() => dispatch('proposal.reject',
+            <button disabled={stale || !online || busy} onClick={() => dispatch('proposal.reject',
               { proposal_id: proposal.id, reason: '成员拒绝调整' })}>拒绝</button>
           </div>
         </div>}
       </section>
-    </div>
+    </div>;
+
+  return <main className="room-shell room-dark">
+    <div className="room-title"><div><h1>成员提词</h1><p>{phaseLabel[state.phase]}</p></div>
+      <div className="status-pill" data-connected={online}>{online ? '已同步' : '离线估计'}</div></div>
+    {state.source === 'SIMULATION' && <p className="alert">SIMULATION</p>}
+    {(error || notice) && <p className="alert" role="alert">{notice || error}</p>}
+    <ExperienceSlot flag="ENABLE_C_ENHANCED_CONSOLE" fallback={baseline}>
+      <Console role="member" state={state} elapsed={elapsed} online={online} busy={busy} dispatch={dispatch} />
+    </ExperienceSlot>
   </main>;
 }
 

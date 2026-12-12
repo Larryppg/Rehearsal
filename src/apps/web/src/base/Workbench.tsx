@@ -53,6 +53,28 @@ function newPlan(projectId: string): PlanRevision {
   };
 }
 
+function teamSample(projectId: string): PlanRevision {
+  const rows = [
+    ['A · 开场', 150, '', '图书馆里明明有空位，预约页面却显示已满。我们希望把空位还给正在找座位的人。'],
+    ['B · 方案', 150, '小林背着电脑跑了三层楼。靠窗的座位一直空着，他却等不到预约名额。', '预约开始后 10 分钟内未签到，系统会自动释放座位。'],
+    ['C · 演示', 180, '先看看楼层筛选和常用座位收藏，再打开座位详情。', '刚才的签到期限已过，座位重新开放。现在下一位同学可以预约了。'],
+    ['D · 结论', 120, '感谢参与访谈和试用的每一位同学。', '让空座及时回到预约池，让更多人有地方学习。'],
+  ] as const;
+  const members = rows.map(([display_name, seconds]) => ({ ...newMember(seconds * 1000), display_name }));
+  const claims = rows.map(([, , , text]): Claim => ({
+    id: id(), text, mandatory: true, requires: [], weight: 10, evidence_ref: null,
+    critical_tokens: text.includes('未签到') ? ['10', '未签到'] : [],
+  }));
+  claims[2].requires.push(claims[1].id);
+  const segments = rows.map(([, , intro, text], i) => {
+    const core = { ...newBlock(), text, claim_id: claims[i].id };
+    const full = newVariant('full', intro ? [{ ...newBlock(), text: intro }, core] : [core]);
+    return { ...newSegment(members[i], i), claim_ids: [claims[i].id],
+      variants: intro ? [full, newVariant('short', [{ ...core }])] : [full] };
+  });
+  return { ...newPlan(projectId), total_ms: 600000, members, claims, segments };
+}
+
 function seconds(ms: number): number {
   return ms / 1000;
 }
@@ -196,6 +218,7 @@ export default function Workbench({ token, projectId, onOpenSession }: Workbench
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState(projectId ?? '');
   const [projectTitle, setProjectTitle] = useState('');
+  const [sampleId, setSampleId] = useState('');
   const [plans, setPlans] = useState<PlanRevision[]>([]);
   const [draft, setDraft] = useState<PlanRevision | null>(null);
   const [savedId, setSavedId] = useState<string>();
@@ -239,7 +262,7 @@ export default function Workbench({ token, projectId, onOpenSession }: Workbench
       if (ignore) return;
       const ordered = [...list].sort((a, b) => b.revision - a.revision);
       setPlans(ordered);
-      if (ordered.length === 0) openPlan(newPlan(project), false);
+      if (ordered.length === 0) openPlan(project === sampleId ? teamSample(project) : newPlan(project), false);
       else openPlan(ordered[0], true);
     }).catch((cause: unknown) => {
       if (!ignore) setError(friendlyError(cause));
@@ -247,7 +270,7 @@ export default function Workbench({ token, projectId, onOpenSession }: Workbench
       if (!ignore) setLoadingPlans(false);
     });
     return () => { ignore = true; };
-  }, [project, token]);
+  }, [project, token, sampleId]);
 
   const active = draft?.segments.find((segment) => segment.id === segmentId);
   const selectedVariant = active?.variants.find((variant) => variant.id === variantId)
@@ -307,15 +330,18 @@ export default function Workbench({ token, projectId, onOpenSession }: Workbench
     setProject(next);
   }
 
-  function createProject(event: FormEvent) {
+  function createProject(event: FormEvent, sample = false) {
     event.preventDefault();
-    const title = projectTitle.trim();
+    const title = sample ? '四人路演 · 图书馆座位预约' : projectTitle.trim();
     if (!title) return;
     if (dirty && !window.confirm('放弃当前草稿中未保存的修改并创建项目？')) return;
     void act(async () => {
       const created = await api<Project>('/projects', token, { title });
       setProjects((list) => [created, ...list]);
-      setProjectTitle('');
+      if (sample) {
+        setSampleId(created.id);
+        setNotice('已填入四人讲稿片段 · 10 分钟预算。请补充内容后保存，逐段审核完整稿与精简稿。');
+      } else setProjectTitle('');
       setPlans([]);
       setDraft(null);
       setDirty(false);
@@ -511,13 +537,15 @@ export default function Workbench({ token, projectId, onOpenSession }: Workbench
     {notice && <p role="status" className="wb-feedback">{notice}</p>}
 
     <section className="wb-project-controls" aria-label="项目">
-      <form className="wb-project-form" onSubmit={createProject}>
+      <form className="wb-project-form" onSubmit={event => createProject(event)}>
         <Field label="项目名称">
           <input required maxLength={200} value={projectTitle} placeholder="输入本次演讲的项目名称"
             onChange={(event) => setProjectTitle(event.target.value)} />
         </Field>
         <button type="submit" className="wb-button" disabled={pending || loading || !projectTitle.trim()}>创建项目</button>
       </form>
+      <button type="button" className="wb-button wb-primary" disabled={savingState || loading}
+        onClick={event => createProject(event, true)}>新建四人示例</button>
       {projects.length > 0 && <Field label="打开项目">
         <select value={project} onChange={(event) => chooseProject(event.target.value)} disabled={pending || loading}>
           <option value="">选择项目</option>
