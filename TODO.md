@@ -429,6 +429,86 @@
 - 交付物: 快速试讲入口、复盘来源标记和浏览器验收记录。
 - 后续关联任务: A21。
 
+### [ ] A15.4 · 离线路演与快速试讲素材 （可选）
+- Task ID: A15.4
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: IN_PROGRESS
+- Dependencies: A15.3
+- Objective: 在没有服务、登录、网络与采音权限时也可展示四人路演案例，并提供单人试讲样稿。
+- 必读文档: AGENTS.md、product/demo.md、docs/A_VERIFICATION.md、docs/UX_SPEC.md。
+- 允许修改的文件: product/roadshow/、product/demo.md、README.md、src/tests/e2e/test_a15_4.py、docs/TASK_INDEX.md、TODO.md、PROGRESS.md。
+- 实现要求: 双击本地文件，支持自动播放、手动推进和讲解稿。提供可独立放映的演示文稿。
+- 设计约束: 全程标记 SIMULATION，不接入真实会话，不读取凭据，不打包真人录音，不改变验收门槛。
+- 输入与输出: PRD 四人十分钟示例、原创样稿和验证记录，输出离线文件与使用说明。
+- 异常处理: 拒绝调整时保留原稿和原预算，浏览器受限时改用演示文稿。
+- 测试命令: `python -m pytest src/tests/e2e/test_a15_4.py -q --browser-channel msedge`、`python src/scripts/validate_bundle.py`，逐页检查演示文稿。
+- 验收标准: 断网单文件可播放及重置，确认前后预算正确，演示文稿有备注，样稿可直接使用。
+- 失败后的备选方案: 手动翻页讲解，实际工作台缺模型时只计时。
+- 交付物: 本地离线演示、演示文稿和试讲素材。
+- 后续关联任务: A21 现场验收独立进行。
+
+### [x] A15.5 · 正式入口内置模拟讲稿与 PPT （可选）
+- Task ID: A15.5
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.2
+- Objective: 从未登录首页和已登录快速试讲一键进入可自动播放的四人模拟演示。
+- 必读文档: AGENTS.md、product/README.md、docs/UX_SPEC.md、docs/DECISIONS.md。
+- 允许修改的文件: src/apps/web/src/、src/apps/web/standalone/export-demo.mjs、product/interactive/、src/tests/e2e/test_a15_5.py、README.md、docs/TASK_INDEX.md、docs/DECISIONS.md、TODO.md、PROGRESS.md。
+- 实现要求: 内置有出处的本地幻灯片和配套中文讲稿，演示跟稿、超时、团队确认、换人和复盘。支持拖动进度、暂停、手动切换、重播以及随时模拟忘词、变速和脱稿，按设备能力本地合成旁白。
+- 设计约束: 全程标记 SIMULATION，无需主持凭据、外网、麦克风或真实会话，保留原有试讲入口。
+- 输入与输出: 本地演示材料和预设情景，输出独立的模拟演示页面。
+- 异常处理: 拒绝调整保留预算与原稿，退出不丢失已输入的试讲稿。
+- 测试命令: `node src/apps/web/standalone/export-demo.mjs`、`npm.cmd --prefix src/apps/web run build`、`python -m pytest src/tests/e2e/test_a15_5.py -q --browser-channel msedge`、`python src/scripts/validate_bundle.py`。
+- 验收标准: 两种首页均可一键播放，拖动进度后稿件、字幕与 PPT 匹配，异常可触发和恢复，接受与拒绝结果正确，桌面和手机可操作，演示无业务请求。
+- 失败后的备选方案: 手动翻页，保留离线路演材料。
+- 交付物: 正式入口、模拟播放器、同源单文件离线版、来源说明与浏览器回归测试。
+- 后续关联任务: A21 仍需独立实测。
+
+### [x] A15.6 · 多角色联动模拟演示
+- Task ID: A15.6
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.5
+- Objective: 用同一场星际演讲演示各角色的决策、同步与证据。
+- 必读文档: docs/MULTI_ROLE_DEMO.md、docs/UX_SPEC.md。
+- 允许修改的文件: src/apps/web/src/demo/、src/apps/web/standalone/export-demo.mjs、src/tests/e2e/test_a15_6.py、product/interactive/、README.md、docs/a15-6/、docs/DECISIONS.md、docs/TASK_INDEX.md、TODO.md、PROGRESS.md。
+- 实现要求: 同源导览与交互、分支计时、故障注入、隔离投影与事件复盘。
+- 设计约束: 纯本地模拟，不接真实会话、网络或采音，场控只读。
+- 输入与输出: 虚构素材和操作记录，输出各角色视图与演示复盘。
+- 异常处理: 无解、拒绝、失效不换稿，断线禁用投票，无语音保留字幕。
+- 测试命令: npm.cmd --prefix src/apps/web run build、node src/apps/web/standalone/export-demo.mjs、python -m pytest src/tests/e2e/test_a15_5.py src/tests/e2e/test_a15_6.py --browser-channel msedge、python src/scripts/validate_bundle.py。
+- 验收标准: 角色联动、分支回放、断网单文件、桌面手机截图与用时对照。
+- 失败后的备选方案: 保留原图书馆离线路演。
+- 交付物: 多角色演示、单文件与验收记录。
+- 后续关联任务: A21 不计入模拟结果。
+
+### [ ] A16.3 · 四人样稿与现场决策提示
+- Task ID: A16.3
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: BLOCKED
+- Dependencies: A15.2,A16.2,A18
+- Objective: 从快速试讲进入四人排练，展示决策与核对依据。
+- 必读文档: docs/FINAL_SPRINT_REVIEW.md、docs/UX_SPEC.md。
+- 允许修改的文件: src/apps/web/src/base/、src/tests/e2e/test_a16_3.py、README.md、docs/a16-3/、docs/TASK_INDEX.md、docs/DECISIONS.md、TODO.md、PROGRESS.md。
+- 实现要求: 示例、四人草稿、预算时间轴、开场检查、个人稿件对照与复盘提示。
+- 设计约束: 权限和确认流程不变，增强可关闭。
+- 输入与输出: 现有角色视图与计划，输出本地可核验提示。
+- 异常处理: 信息不足回退原文或提示人工检查。
+- 测试命令: npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/e2e/test_a16_3.py --browser-channel msedge、python src/scripts/validate_bundle.py。
+- 验收标准: 空稿可填，模板可审核冻结，预算与个人对照准确，投影隔离。
+- 失败后的备选方案: 使用原手动录入和审批。
+- 交付物: 页面、浏览器测试与演示说明。
+- 后续关联任务: A21 另验。
+
 ### [x] A16 · 基础本机主控与成员视图
 - Task ID: A16
 - Owner: A
@@ -795,12 +875,12 @@
 
 ## C · 产品体验及支线
 
-### [ ] C01 · 设计系统与 fixtures 预览 （可选）
+### [x] C01 · 设计系统与 fixtures 预览 （可选）
 - Task ID: C01
 - Owner: C
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: DONE
 - Dependencies: A02
 - Objective: 独立构建专业 UI。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/TEAM.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -820,7 +900,7 @@
 - Owner: C
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: IN_PROGRESS
 - Dependencies: A02,C01
 - Objective: 把算法转化为低干扰体验。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md; product/README.md 对应功能。
@@ -840,7 +920,7 @@
 - Owner: C
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: IN_PROGRESS
 - Dependencies: A02,C01
 - Objective: 可操作复盘工作站。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/UX_SPEC.md；docs/CONTRACTS.md; product/README.md 对应功能。

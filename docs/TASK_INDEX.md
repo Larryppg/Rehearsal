@@ -1,6 +1,6 @@
 # 任务导航（不重复维护状态）
 
-共 58 个任务，43 个原始 ID + 15 个子项。实时状态见 [GitHub Issues](https://github.com/Larryppg/Rehearsal/issues)，规范和依赖见 [TODO.md](../TODO.md)。按阶段/依赖领取；B/C 可在 A02 后使用 fixture 并行，最终集成 M5/M6。
+共 62 个任务，43 个原始 ID + 19 个子项。实时状态见 [GitHub Issues](https://github.com/Larryppg/Rehearsal/issues)，规范和依赖见 [TODO.md](../TODO.md)。按阶段/依赖领取；B/C 可在 A02 后使用 fixture 并行，最终集成 M5/M6。
 
 ## M0（8 项）
 
@@ -51,7 +51,7 @@
 | A19 | A | 基础 provider 选择、feature flags 与回退 | A02,A09,A10,A11 |
 | A21 | A | M4 真实端到端、部署与降级 | A18,A19,A20,A17,A16.2,A14,A13,A12,A05,A15.2 |
 
-## M5（18 项）
+## M5（22 项）
 
 | ID | Owner | 功能 | 前置依赖 |
 |---|---|---|---|
@@ -60,6 +60,10 @@
 | A08.1 | A | AI 压缩候选与改稿差异 （可选） | A08,A07.1 |
 | A15.1 | A | 完整工作台导入、审核与协同改稿 （可选） | A06,A07.1,A08.1 |
 | A15.3 | A | 快速试讲音频文件测试 （可选） | A15.2 |
+| A15.4 | A | 离线路演与快速试讲素材 （可选） | A15.3 |
+| A15.5 | A | 正式入口内置模拟讲稿与 PPT （可选） | A15.2 |
+| A15.6 | A | 多角色联动模拟演示 | A15.5 |
+| A16.3 | A | 四人样稿与现场决策提示 | A15.2,A16.2,A18 |
 | A17.1 | A | 真实 PPT/PDF 投影渲染 （可选） | A06,A17 |
 | B01 | B | 感知测试工具与语料 （可选） | A02 |
 | B02 | B | 声纹 enrollment 与 embedding （可选） | A02,B01 |
@@ -94,4 +98,3 @@
 | C12 | C | 远程参与/导出支线入口 （可选） | A02 |
 | C12.1 | C | Hybrid Sessions （可选） | C12,A09 |
 | C12.2 | C | Export & Connect （可选） | C12,A18 |
-
