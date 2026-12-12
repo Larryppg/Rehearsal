@@ -36,6 +36,7 @@ def portable(page, tmp_path, guided=False):
     page.context.set_offline(True)
     page.set_viewport_size({"width": 1280, "height": 720})
     page.goto(path.as_uri())
+    page.get_by_text("自由探索", exact=False).click()
     click(page, "一键体验演示" if guided else "我来处理")
     return lambda: (requests == [path.as_uri()] and not errors)
 

@@ -12,7 +12,7 @@ interface WorkbenchProps {
   onOpenSession: (id: string) => void;
 }
 
-const variantNames: Record<Variant['kind'], string> = {
+export const variantNames: Record<Variant['kind'], string> = {
   full: '完整稿', short: '精简稿', minimal: '极简稿', skip: '跳过',
 };
 
@@ -29,21 +29,21 @@ function newVariant(kind: Variant['kind'], blocks: Block[]): Variant {
   return { id: id(), kind, blocks, status: 'DRAFT', reviewed_by: null, reviewed_at: null, transition: '' };
 }
 
-function newMember(target_ms: number): Member {
+export function newMember(target_ms: number): Member {
   return {
     id: id(), display_name: '', aliases: [], target_ms, min_ms: 0,
     pace_prior: { zh: 220, en: 130 }, comfortable_max: { zh: 253, en: 149.5 },
   };
 }
 
-function newSegment(speaker: Member, order: number): Segment {
+export function newSegment(speaker: Member, order: number): Segment {
   return {
     id: id(), order, speaker_id: speaker.id, slide_ids: [], claim_ids: [],
     variants: [newVariant('full', [newBlock()])],
   };
 }
 
-function newPlan(projectId: string): PlanRevision {
+export function newPlan(projectId: string): PlanRevision {
   const total_ms = 300_000;
   const member = newMember(total_ms);
   return {
@@ -53,12 +53,12 @@ function newPlan(projectId: string): PlanRevision {
   };
 }
 
-function teamSample(projectId: string): PlanRevision {
+export function teamSample(projectId: string): PlanRevision {
   const rows = [
-    ['A · 开场', 150, '', '图书馆里明明有空位，预约页面却显示已满。我们希望把空位还给正在找座位的人。'],
+    ['A · 开场', 150, '', '自习室里明明有空位，预约页面却显示已满。我们希望把空位还给正在找座位的人。'],
     ['B · 方案', 150, '小林背着电脑跑了三层楼。靠窗的座位一直空着，他却等不到预约名额。', '预约开始后 10 分钟内未签到，系统会自动释放座位。'],
     ['C · 演示', 180, '先看看楼层筛选和常用座位收藏，再打开座位详情。', '刚才的签到期限已过，座位重新开放。现在下一位同学可以预约了。'],
-    ['D · 结论', 120, '感谢参与访谈和试用的每一位同学。', '让空座及时回到预约池，让更多人有地方学习。'],
+    ['D · 结论', 120, '感谢参与访谈和试用的每一位同学。', '我们建议先在一间自习室试点，用座位实际使用率检验效果。'],
   ] as const;
   const members = rows.map(([display_name, seconds]) => ({ ...newMember(seconds * 1000), display_name }));
   const claims = rows.map(([, , , text]): Claim => ({
@@ -83,7 +83,7 @@ function milliseconds(value: number): number {
   return Number.isFinite(value) ? Math.round(value * 1000) : 0;
 }
 
-function draftPayload(plan: PlanRevision): PlanRevision {
+export function draftPayload(plan: PlanRevision): PlanRevision {
   const handoffs = plan.segments.flatMap((segment, index) => {
     const previous = plan.segments[index - 1];
     if (!previous || previous.speaker_id === segment.speaker_id) return [];
@@ -106,7 +106,7 @@ function cleanClaims(plan: PlanRevision, removed: Set<string>): PlanRevision {
   };
 }
 
-function friendlyError(error: unknown): string {
+export function friendlyError(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
   if (message.includes('exceeds target budget')) return '最低预算不能超过成员的目标预算。';
   if (message.includes('empty block text')) return '请补全每个讲稿文本块，或删除空白文本块。';

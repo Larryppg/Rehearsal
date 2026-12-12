@@ -1,0 +1,68 @@
+.welcome-home.quick-entry,.entry:has(.welcome) {
+  display:grid; grid-template-columns:1.2fr 1fr; max-width:1200px; margin:auto;
+  gap:5vw; align-items:center; padding:5vh 28px; min-height:calc(100dvh - 74px);
+}
+.welcome-home .entry-form h1 {font-size:1.4rem}
+.welcome-home .entry-form textarea {height:clamp(140px,32vh,330px)}
+.welcome-tag {color:#147158;font-size:14px;font-weight:700;letter-spacing:.12em}
+.welcome h1 {margin:.42em 0; font-size:clamp(32px,3.9vw,59px);line-height:1.24;letter-spacing:-.055em}
+.welcome>p {max-width:26em;color:#506761;line-height:1.8;font-size:18px}
+.welcome-actions {display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 18px}
+.welcome-actions :is(button,a) {font-weight:650;min-height:50px;padding:13px 20px;text-decoration:none}
+.welcome summary {cursor:pointer;padding:10px 0;font-size:14px}
+.pitch-cover,.pitch {
+  background:radial-gradient(circle at 80% 0%,#193d50 0,transparent 52%),#0a1929;
+  color:#f2f7ff;font-variant-numeric:tabular-nums;
+}
+.pitch-cover {min-height:100dvh;padding:8vh max(6vw,(100vw - 1000px)/2);display:grid;align-content:center;gap:30px}
+.pitch-cover .welcome-tag,.pitch-cover .welcome>p,.pitch-cover>small {color:#b8d2e2}
+.pitch-cover .welcome h1 {font-size:clamp(34px,6vw,80px)}
+.pitch-cover .welcome-actions button,.pitch .primary {color:#102739;background:#8cf2ce}
+.pitch {height:100dvh;display:flex;flex-direction:column;padding:0 max(4vw,(100vw - 1200px)/2)}
+.pitch :is(header,footer),.pitch-vote,.pitch-hero,.pitch footer label {display:flex;align-items:center;gap:16px}
+.pitch header {border-bottom:1px solid #365269;padding:12px 0}
+.pitch header span {margin-right:auto;color:#ffce85;font-size:13px}
+.pitch button {background:#1b344a;border:1px solid #4a6981;color:white;padding:10px 18px;font-weight:650}
+.pitch button:hover {border-color:#8cf2ce}
+.pitch-content {flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:center;text-align:center;padding:12px 0}
+.pitch-kicker,.pitch small {font-size:15px;color:#abc8da;letter-spacing:.05em}
+.pitch h1 {font-size:clamp(30px,4.3vw,64px);margin:18px 0;line-height:1.2;letter-spacing:-.03em}
+.pitch h2 {margin:12px 0;font-size:clamp(23px,3vw,42px)}
+.pitch p {line-height:1.55;font-size:clamp(17px,1.65vw,23px);margin:14px 0}
+.pitch em,.pitch del {font-style:normal;color:#ffce85}
+.pitch article {width:min(760px,100%);border-radius:22px;padding:clamp(18px,3vw,36px);background:#132d43;border:1px solid #3d5f76}
+.pitch article strong,.pitch mark {font-size:clamp(22px,2.1vw,32px);line-height:1.5;background:none;color:#89efcd}
+.pitch .pitch-phone {max-width:460px;text-align:left;margin-top:16px;border:4px solid #486579;border-radius:32px}
+.pitch-phone del {font-size:18px;line-height:1.6}
+.pitch-team {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;margin:15px 0}
+.pitch-team>div {display:grid;gap:12px;background:#132e45;padding:26px 8px;border-radius:14px;border-top:4px solid #85edcb}
+.pitch-team>div:first-child {border-color:#ffcc85}
+.pitch-team span {font-size:clamp(18px,1.8vw,27px)}
+.pitch-team strong {color:#8cf2ce}
+.pitch-hero {font-size:clamp(80px,12vw,175px);font-weight:750;letter-spacing:-.07em;line-height:1}
+.pitch-hero small {display:block;text-align:left;margin-top:1em}
+.pitch-hero em {font-size:.28em;letter-spacing:0}
+.pitch-limit {height:18px;margin:24px auto 10px;width:min(100%,850px);border-radius:8px;background:linear-gradient(to right,#80eec7 93.75%,#ffbe70 93.75%)}
+.pitch-caption {padding:14px 0;text-align:center;font-size:clamp(17px,1.8vw,25px);color:#d6e9f8;line-height:1.45}
+.pitch footer {position:relative;padding:12px 0;border-top:1px solid #345067;color:#c0d2e3}
+.pitch footer label {flex:1;white-space:nowrap}
+.pitch footer input {padding:0;flex:1;accent-color:#8cf2ce;cursor:pointer;background:none}
+.pitch-vote {justify-content:center;margin:18px 0 10px}
+.pitch-menu {display:grid;position:absolute;right:0;bottom:100%;padding:12px;gap:6px;background:#122537;border:1px solid #345067;border-radius:12px}
+@media(max-width:850px) {
+  .welcome-home.quick-entry,.entry:has(.welcome) {grid-template-columns:1fr;padding:28px 18px;align-content:start}
+  .welcome-actions :is(button,a) {padding-inline:14px}
+  .pitch header,.pitch footer,.pitch-vote {gap:8px;font-size:13px}
+  .pitch header strong {display:none}
+  .pitch footer {flex-wrap:wrap}
+  .pitch footer label {flex-basis:100%;order:-1}
+  .pitch footer>span {margin-right:auto}
+  .pitch button {padding-inline:14px}
+  .pitch-team {grid-template-columns:1fr 1fr;gap:8px}
+  .pitch-team>div {padding:12px 6px;gap:6px}
+  .pitch-team small,.pitch-kicker,.pitch small {font-size:13px}
+  .pitch-hero {flex-direction:column}
+  .pitch-caption {font-size:16px;padding:10px 0}
+  .pitch article strong {font-size:22px}
+  .pitch-cover {padding:32px 20px}
+}

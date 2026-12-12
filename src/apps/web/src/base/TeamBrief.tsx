@@ -2,6 +2,15 @@ import type { PlanRevision, SessionSnapshot, Variant } from '../../../../package
 import { formatClock } from './api';
 import './teamBrief.css';
 
+// The server locates a segment, not a word. Never promote interim ASR to a cue.
+export function Cue({ variant }: { variant?: Variant }) {
+  const [first, second] = variant?.blocks.flatMap(b => b.text.trim().split(/(?<=[。！？!?])|(?<=\.)\s+/u)).filter(Boolean) ?? [];
+  return <div className="live-cue">
+    <b>当前段首　{first || '请核对原文'}</b>
+    {second && <div>下一句　{second}</div>}
+  </div>;
+}
+
 export function ScriptChange({ before, after }: { before?: Variant; after?: Variant }) {
   if (!before || !after) return <p>稿件不完整，请与主持核对后再确认。</p>;
   // Only describe a deletion if the new script is an exact ordered subset.
@@ -14,11 +23,13 @@ export function ScriptChange({ before, after }: { before?: Variant; after?: Vari
   });
   if (index !== after.blocks.length || after.transition !== before.transition)
     return <p>内容有改写，请展开核对两版原文。</p>;
+  const cue = cut[0] === before.blocks[0] && !after.transition ? after.blocks[0] : undefined;
   return <div className="script-change">
     {cut.map(block => <p key={block.id}>省去 · <del>{block.text}</del></p>)}
-    {after.blocks.filter(block => block.claim_id).map(block =>
+    {cue && <strong>生效后下一句<br/>{cue.claim_id && '保留论点 · '}{cue.text}</strong>}
+    {after.blocks.filter(block => block.claim_id && block !== cue).map(block =>
       <p key={block.id}>保留论点 · {block.text}</p>)}
-    <small>请与主持核对必讲内容</small>
+    {!cue && <small>请展开核对原文与衔接句</small>}
   </div>;
 }
 
@@ -37,6 +48,7 @@ export function TeamBrief({ plan, state, online }: {
   const approved = plan.segments.filter(segment => segment.variants.some(v =>
     v.kind !== 'full' && v.status === 'APPROVED')).length;
   const current = plan.segments.findIndex(s => s.id === state.cursor);
+  const active = plan.segments[current];
   const next = current < 0 ? null : plan.segments.slice(current + 1).find(s => s.speaker_id !== state.active_speaker);
   const name = (id?: string | null) => plan.members.find(m => m.id === id)?.display_name ?? '待定';
   function row(label: string, budgets: Record<string, number>, reserve: number) {
@@ -62,12 +74,16 @@ export function TeamBrief({ plan, state, online }: {
           : <span>{online ? '等待可靠预测' : '离线 · 仅显示上次同步的预算'}</span>}
         {pending && <b>已确认 {pending.acked_actor_ids.length} / {pending.required_actor_ids.length} · 原稿仍有效</b>}
       </div>
+      <div className="onstage">当前 {name(state.active_speaker)}　{next ? '下一位 ' + name(next.speaker_id) : ''}</div>
+      {active && <Cue variant={active.variants.find(v => v.id === state.selected_variants[active.id])}/>}
+      <details key={pending?.id ?? 'base'} open={!pending}><summary>预算明细 · 调整不代表实际节时</summary>
       {row('现行预算', state.budget_ms, state.reserve_ms)}
       {pending && row('待确认', pending.budget_ms, pending.reserve_ms)}
-      <small>当前 {name(state.active_speaker)}　{next ? '下一位 ' + name(next.speaker_id) : ''}
+      <small>
         {(state.reserve_ms > 0 || !!pending?.reserve_ms) && <>　预留 {formatClock(state.reserve_ms)}
           {pending && ' → ' + formatClock(pending.reserve_ms)}</>}
         {pending && '　预算调整不代表已节约时间'}</small>
+      </details>
     </>}
     <details><summary>核对必讲与前置论点 · {plan.claims.filter(c => c.mandatory).length} 项必讲</summary>
       {plan.segments.map((segment, i) => <div key={segment.id}>

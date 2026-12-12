@@ -31,5 +31,5 @@ ${notice}
 -->
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rehearsal · 星际旅行指南 · 互动演示</title><style>${css}</style></head>
+<title>Rehearsal · 四人路演 · 互动演示</title><style>${css}</style></head>
 <body><div id="root"></div><script>${js}</script></body></html>`);

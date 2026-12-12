@@ -18,9 +18,15 @@ export function BaseProposal({ state, plan, access, disabled, dispatch }: Props)
   if (!proposal || !['PENDING', 'PARTIALLY_ACKED'].includes(proposal.status)) return null;
   const stale = proposal.expires_ms <= state.elapsed_ms || proposal.basis_state_rev !== state.state_rev;
   const changes = plan.segments.filter(segment => proposal.selected_variants[segment.id] !== state.selected_variants[segment.id]);
+  const missing = proposal.required_actor_ids.filter(id => !proposal.acked_actor_ids.includes(id));
+  const peers = missing.filter(id => id !== access.actor_id).length;
+  const affected = plan.members.filter(m => proposal.affected_member_ids.includes(m.id)).map(m => m.display_name);
+  const waiting = [missing.includes(access.actor_id) && '主持', peers > 0 &&
+    (peers === affected.length ? affected.join('、') : affected.join('、') + ' 中的 ' + peers + ' 人')].filter(Boolean);
   return <section ref={card} className="room-panel proposal-card host-decision">
       <div className="panel-heading"><h2>{proposal.kind === 'AUTO' ? '超时调整提案' : '预算提案'}</h2>
         <span>剩余 {Math.max(0, Math.ceil((proposal.expires_ms - state.elapsed_ms) / 1000))} 秒</span></div>
+      {!stale && <strong>待确认 · {waiting.join('、')}　原稿仍有效</strong>}
       <p>{proposal.explanation}</p>
       <ol className="budget-list">{plan.members.filter(item => proposal.budget_ms[item.id] !== state.budget_ms[item.id]).map(item =>
         <li key={item.id}><span>{item.display_name}</span>

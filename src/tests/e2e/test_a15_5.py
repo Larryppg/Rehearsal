@@ -16,6 +16,7 @@ def test_demo_from_login_autoplays_locally(page, local_server):
     page.clock.install()
     page.set_viewport_size({"width": 1280, "height": 720})
     page.goto(local_server)
+    page.get_by_text("自由探索", exact=False).click()
     start = page.get_by_role("button", name="一键体验演示")
     expect(start).to_be_in_viewport(timeout=2500)
     start.click()
@@ -57,6 +58,7 @@ def test_quick_demo_keeps_draft_and_can_decline(page, local_server):
     page.get_by_label("主持密钥").fill(HOST_SECRET)
     page.get_by_role("button", name="连接工作台").click()
     page.get_by_label("讲稿", exact=True).fill("尚未保存的私人草稿")
+    page.get_by_text("自由探索", exact=False).click()
     page.get_by_role("button", name="一键体验演示").click()
     demo = page.get_by_role("dialog")
     expect(demo).not_to_contain_text("私人草稿")
@@ -78,7 +80,7 @@ def test_quick_demo_keeps_draft_and_can_decline(page, local_server):
 
 
 def test_demo_direct_link_and_projection(page, local_server):
-    page.goto(local_server + "/demo")
+    page.goto(local_server + "/demo?explore")
     page.get_by_role("button", name="暂停", exact=True).click()
     page.get_by_role("button", name="只看 PPT").click()
     expect(page.locator("mark")).to_have_count(0)
@@ -101,7 +103,7 @@ def test_demo_direct_link_and_projection(page, local_server):
 
 def test_seek_interrupt_and_recover(page, local_server):
     page.clock.install()
-    page.goto(local_server + "/demo")
+    page.goto(local_server + "/demo?explore")
     slider = page.get_by_role("slider", name="演讲进度")
     expect(slider).to_be_visible(timeout=2000)
     page.get_by_role("button", name="暂停", exact=True).click()
@@ -170,6 +172,7 @@ def test_single_file_without_network_or_local_voice(page, tmp_path):
     page.clock.install()
     page.context.set_offline(True)
     page.goto(portable.as_uri())
+    page.get_by_text("自由探索", exact=False).click()
     page.get_by_role("button", name="一键体验演示").click(timeout=3000)
     demo = page.get_by_role("dialog")
     expect(demo.locator(".tour-live")).to_contain_text("两道影子")

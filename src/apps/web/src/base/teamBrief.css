@@ -12,6 +12,19 @@
 .team-brief summary { margin-top: 10px; cursor: pointer; }
 .team-brief strong, .script-change { color: #84ebce; }
 .team-brief a { color: #9cdcff; }
+.onstage,.entry-clock { color:#84ebce; font-size:1.18rem; font-weight:700; margin:8px 0; }
+.live-cue { font-size:1.15rem; line-height:1.55; overflow-wrap:anywhere; }
+.live-cue b,.live-cue div { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.live-cue div { color:#bfd3e4; }
+.member-grid .clock-panel { display:flex; flex-direction:column; }
+.entry-clock { order:-2; }
+.member-grid .proposal-card { order:-1; margin-bottom:16px; }
+.member-grid .proposal-card .panel-heading span { color:#ffd08b; }
+.script-change strong { display:block; font-size:1.18rem; color:white; margin:12px 0; }
+.member-grid .script-change { max-height:28vh; overflow:auto; }
+.room-dark:has(.team-brief) { padding-top:12px; }
+.room-dark:has(.member-grid) .room-title { margin-bottom:10px; }
+.room-dark:has(.member-grid) .room-title h1 { font-size:1.45rem; }
 .script-panel .script-text { max-height: 48vh; overflow: auto; }
 .team-brief em, .script-change del { color: #ffd08b; font-style: normal; }
 .brief-head { display: flex; gap: 8px 24px; align-items: baseline; flex-wrap: wrap; }
