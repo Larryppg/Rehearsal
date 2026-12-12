@@ -147,10 +147,10 @@ textarea{border:1px solid #506879;border-radius:.35rem;padding:.8rem;resize:vert
 "use strict";
 const $ = id => document.getElementById(id);
 const stage = $("stage"), modal = document.querySelector("dialog");
-const script = `四个人，十分钟的路演。第一位同学多讲了四十秒，最后一位还来得及讲完结论吗？
-我们的排练助手会跟着讲稿估算剩余时间，建议把后面的例子讲短一些，保留必讲的结论。
-主持人和受影响的队友都同意后，大家才会看到新安排。
-排练结束，打开复盘，就能看到从哪里开始超时，下一次该怎么改。`;
+const script = `我们是参加黑客松的四名学生。今天介绍自习室预约方案。明明有空位，为什么约不到？
+小林跑了三层楼，却一直等不到预约名额。预约开始后 10 分钟内未签到，系统会自动释放座位。
+请看屏幕。签到期限一过，这个座位重新开放，下一位同学就能预约。
+我们建议先在一间自习室试点，用座位实际使用率检验效果。`;
 const plan = [150,150,180,120], proposal = [190,130,165,115];
 const roles = ["A　开场","B　方案","C　演示","D　结论"];
 const changes = ["保留当前稿","省去举例","只演示主流程","缩短致谢"];
@@ -182,7 +182,7 @@ function talk() {
 function scene() {
   switch(index) {
     case 0: return labels("开场多讲 40 秒，后面怎么讲？","Rehearsal 帮团队调整后面的讲稿，留出时间讲完结论。","10:00","四人路演总时长")+
-      track(plan,"校园自习室预约方案　/　原定分工")+
+      track(plan,"黑客松自习室预约方案　/　原定分工")+
       '<p class="small">点「播放 90 秒」自动演示，或用右方向键逐步讲解。全程无需登录或开麦。</p>';
     case 1: return labels("全队预计超时 40 秒","已讲 02:40。按当前语速，A 预计到 03:10 才能交接。","10:40","按原稿预计结束",true)+
       track(plan,"A 加讲了一个找座位的故事",true)+
@@ -190,7 +190,7 @@ function scene() {
     case 2: return labels("后三位可以各省多少时间？","只选团队事先审核的精简稿，A 继续讲原来的内容。","40 秒","预计可省 20 + 15 + 5 秒")+
       table()+'<p class="small">原计划与提案合计都是 10:00。提案尚未生效，实际用时要到演讲结束后才知道。</p>';
     case 3: return labels("例子可以省，十分钟的规则要留","B 的方案段还没开始，团队可以选择已审核的精简稿。","02:10","B 的拟用时，原定 02:30")+
-      '<div class="compare"><div class="copy"><h2>完整稿节选</h2><p><del>比如小林约了早上八点的座位。八点十分他还没到，其他同学就可以预约这个座位。</del> 预约开始后 10 分钟内未签到，系统会自动释放座位。</p></div>'+
+      '<div class="compare"><div class="copy"><h2>完整稿节选</h2><p><del>小林跑了三层楼，却一直等不到预约名额。</del> 预约开始后 10 分钟内未签到，系统会自动释放座位。</p></div>'+
       '<blockquote><p class="yes">精简稿节选　/　必讲</p><p class="quote">预约开始后 10 分钟内未签到，系统会自动释放座位。</p></blockquote></div>'+
       '<p class="small">C 接下来要演示释放后的座位如何重新开放。这句规则是演示的前提。</p>';
     case 4: return labels("还差最后一位确认","主持和 A、B、C 已同意。D 可以少讲 5 秒致谢，保留完整结论。","4 / 5","原稿与时间暂不变",true)+
@@ -198,11 +198,11 @@ function scene() {
       '<div class="choice"><p class="small">这里模拟 D 的选择。真实提案需在 15 秒内确认，过期保留原安排。</p><div class="actions"><button class="line" id="reject">拒绝调整</button><button class="primary" id="accept">同意调整</button></div></div>';
     case 5: return rejected ? labels("D 拒绝了，大家保留原稿","原来的时间分配不变。主持人可以重新请求方案。","10:40","按原稿仍有超时风险",true)+track(plan,"当前有效分工")+
       '<p class="copy">D 仍有 <strong>02:00</strong> 的原定时间。回到上一步可以试试同意调整。</p>' :
-      labels("确认收齐，新的分工生效","服务器复核通过后，讲稿和时间一起更新。","5 / 5","主持和四位成员均同意")+track(proposal,"更新后的分工")+
+      labels("确认收齐，新的分工生效","服务器复核通过后，讲稿和时间一起更新。","5 / 5","主持和四位成员均同意")+track(proposal,"调整后计划 10:00")+
       '<div class="legend"><span>B 的讲稿保留签到规则，D 仍能讲完整个结论。</span><span>观众只能看到公开页。</span></div>';
     case 6: {
       const events = rejected ? [["02:40","按原稿预计超时 40 秒。"],["02:43","主持人发起调整。"],["02:52","D 拒绝提案，原预算和讲稿保持不变。"],["10:40","本次模拟结束。下一轮优先缩短开场故事。"]] :
-        [["02:40","按原稿预计超时 40 秒。"],["02:43","主持人发起调整。"],["02:52","五方确认，更新分工。"],["03:24","B 讲明了 10 分钟未签到就释放座位的规则。"],["09:58","D 讲完试点计划，演讲结束。"]];
+        [["02:40","按原稿预计超时 40 秒。"],["02:43","主持人发起调整。"],["02:52","五方确认，10:00 新计划生效。"],["03:24","B 讲明了 10 分钟未签到就释放座位的规则。"],["09:58","D 说「我们建议先在一间自习室试点，用座位实际使用率检验效果。」"]];
       return labels(rejected?"下次排练，先缩短开场故事":"时间够了，重点也讲到了吗？","把调整记录和发言放在一起，复盘时就能逐句核对。",rejected?"10:40":"09:58","本次模拟用时",rejected)+
         '<ol class="timeline">'+events.map(([t,s])=>'<li><time>'+t+'</time><span>'+s+'</span></li>').join("")+'</ol>'+
         '<p class="small">以上时间和发言均为情景示例。要亲自试讲，可从顶部复制样稿，粘贴到工作台的「快速试讲」。</p>';
@@ -271,7 +271,7 @@ $("notes").onclick=()=>show("90 秒讲解词　/　离线模拟",'<ol>'+talk().m
 $("sample").onclick=()=>{
   show("单人快速试讲　/　中文样稿",'<p>登录本机工作台后，把这段文字粘贴到「快速试讲」，点击「开始试讲」即可计时。</p>'+
     '<textarea aria-label="试讲原稿" readonly>'+script+'</textarea><div class="actions"><button id="copy" class="primary">复制样稿</button><span id="copyState" role="status"></span></div>'+
-    '<p class="small">如已安装本地识别模型，可从演示文件夹选择配套的合成音频 SIMULATION.wav，确认同意处理后点「开始识别文件」。结束试讲后在复盘中选择「语音」。</p>'+
+    '<p class="small">上面是自习室节选。要复现幻灯片的识别结果，请改用 script-audio.txt 和 SIMULATION.wav。安装本地模型、同意处理后点「开始识别文件」，结束试讲后在复盘中选择「语音」。</p>'+
     '<p class="small">单人试讲默认 5 分钟，不触发四人调度。本页不连接工作台，也不采音。</p>');
   $("copy").onclick=async()=>{
     const box=modal.querySelector("textarea");
