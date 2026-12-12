@@ -5,11 +5,14 @@ import { ApiError, api, message } from './base/api';
 import { Header } from './base/brand';
 import HostRoom from './base/HostRoom';
 import QuickRehearsal from './base/QuickRehearsal';
-import { DisplayRoom, JoinRoom, MemberRoom } from './base/RoomViews';
+import { DisplayRoom, JoinRoom, MemberSeats } from './base/RoomViews';
 import Replay, { History } from './base/Replay';
 import Workbench from './base/Workbench';
+import Setup from './base/Setup';
+import { StageStart } from './base/Stage';
 import './base/style.css';
-import { DemoEntry, Roadshow } from './demo/Roadshow';
+import { Roadshow } from './demo/Roadshow';
+import { Pitch, Welcome } from './demo/Pitch';
 
 const hostKey = 'rehearsal.host';
 type HostLogin = Pick<RoleToken, 'token' | 'expires_at'>;
@@ -48,17 +51,14 @@ function Entry({ launchFailed, onLogin }: { launchFailed: boolean; onLogin: (acc
   }
 
   return <main className="entry">
-    <div className="entry-copy">
-      <h1>Rehearsal</h1>
-      <p>从分工讲稿到团队排练。在同一个工作台准备内容、确认发言顺序和掌握现场时间。</p>
-      <DemoEntry />
-    </div>
+    <Welcome login/>
     <form className="entry-form" onSubmit={submit}>
       <h2>主持登录</h2>
+      <a href="/director.html">免登录 · 多角色体验台</a>
       {launchFailed && <p role="status">启动链接已失效，请重新打开工作台。</p>}
       <p>在主持电脑上双击 START.bat 可直接进入快速试讲，也可以用主持密钥登录。</p>
       <label className="field">主持密钥
-        <input type="password" autoComplete="current-password" value={secret} onChange={event => setSecret(event.target.value)} required />
+        <input id="host-secret" type="password" autoComplete="current-password" value={secret} onChange={event => setSecret(event.target.value)} required />
       </label>
       <button className="primary" disabled={loading}>{loading ? '正在连接…' : '连接工作台'}</button>
       {error && <p className="alert" role="alert">{error}</p>}
@@ -108,7 +108,7 @@ function App({ launchFailed = false }: { launchFailed?: boolean }) {
   if (room && (roomRoute === 'member' || roomRoute === 'display')) {
     const access = getAccess('rehearsal.room.' + room);
     if (!access) return <><Header />{joinView}</>;
-    return access.role === 'MEMBER' ? <><Header /><MemberRoom id={room} access={access} /></> :
+    return access.role === 'MEMBER' ? <MemberSeats id={room} access={access} /> :
       <DisplayRoom id={room} access={access} />;
   }
   let view = <Entry launchFailed={launchFailed} onLogin={access => {
@@ -123,6 +123,10 @@ function App({ launchFailed = false }: { launchFailed?: boolean }) {
       view = <Replay id={room} access={host} />;
     } else if (segments[0] === 'sessions' && !room) {
       view = <History access={host} />;
+    } else if (segments[0] === 'stage') {
+      view = <StageStart token={host.token} />;
+    } else if (segments[0] === 'setup') {
+      view = <Setup token={host.token} />;
     } else if (segments[0] === 'projects') {
       view = <Workbench token={host.token} projectId={segments[1]}
         onOpenSession={id => location.assign('/sessions/' + id + '/host')} />;
@@ -140,7 +144,8 @@ function App({ launchFailed = false }: { launchFailed?: boolean }) {
 function startApp() {
   const root = createRoot(document.getElementById('root')!);
   if (location.pathname === '/demo' || location.pathname === '/demo/') {
-    root.render(<Roadshow onExit={() => location.assign('/')} />);
+    const exit = () => location.assign('/');
+    root.render(location.search === '?explore' ? <Roadshow onExit={exit} /> : <Pitch exit={exit} />);
     return;
   }
   let latestAttempt = 0;

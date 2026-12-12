@@ -1,0 +1,37 @@
+.stage{max-width:1220px;margin:auto;padding:clamp(12px,2vw,32px);line-height:1.65;overflow-wrap:anywhere}
+.st-banner,.st-row,.st-budgets{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st-banner{justify-content:space-between;background:radial-gradient(ellipse at 90% 150%,#24684e,transparent 53%),#0b302c;color:white;padding:clamp(20px,3vw,42px);border-radius:20px}
+.stage small{display:block;font-size:13px;letter-spacing:.1em;font-weight:700;color:#34725d}
+.st-banner small{color:#a6e5bd}
+.st-banner h1{font-size:clamp(28px,3.5vw,52px);line-height:1.24;margin:12px 0}
+.st-banner strong{font:600 clamp(48px,6vw,84px)/1.2 monospace;letter-spacing:-.06em;color:#caff89}
+.st-banner strong small{font-family:system-ui;text-align:center}
+.stage p{margin:10px 0}
+.st-columns,.st-grid{display:grid;gap:14px;margin:16px 0;grid-template-columns:1fr 1.5fr 1fr}
+.st-grid{grid-template-columns:1.15fr 1fr}
+.st-columns>section,.st-grid>section{min-width:0;background:white;border:1px solid #dae4dc;border-radius:16px;padding:clamp(16px,1.65vw,26px)}
+.stage h2{margin:8px 0;font-size:23px}
+.stage b,.stage a:not(.button){color:#176654}
+.stage .st-cut{color:#794217;background:#fff2dc;padding:10px 14px;border-left:3px solid #edaa53}
+.st-row{margin-top:14px;font-size:15px}
+.st-row input{min-width:0;flex:1;padding:9px}
+.st-budgets{margin-bottom:16px;gap:6px}
+.st-budgets div{padding:7px 12px;background:#edf3ec;border-radius:8px;font-variant-numeric:tabular-nums}
+.st-budgets div[data-active=true],.stage button[aria-pressed=true]{background:#c6f5ac;color:#15362a}
+.stage summary{cursor:pointer;font-weight:650}
+.stage .st-slide{width:100%;text-align:left;margin-top:6px}
+.stage .proposal-card{background:transparent;color:inherit;border:none;padding:0;margin:0}
+.stage .proposal-card :is(h2,p,span,small,strong){color:#244e44}
+.st-log a{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #dae4dc;text-decoration:none}
+.st-log a:hover{text-decoration:underline}
+.st-log time{font-variant-numeric:tabular-nums}
+.stage .proposal-card summary{color:inherit}
+.st-engine{margin-top:20px;padding:14px 0;border-block:1px solid #c4d4c9;color:#38544b;font-size:15px}
+.st-engine .st-columns{grid-template-columns:repeat(3,1fr)}
+.stage [role=alert]{color:#922e12}
+@media(max-width:820px){
+.st-grid,.st-columns,.st-engine .st-columns{grid-template-columns:1fr}
+.st-banner strong{font-size:36px}
+.st-budgets div{font-size:13px;padding:5px}
+.st-grid>section:has(.proposal-card){grid-row:1}
+}

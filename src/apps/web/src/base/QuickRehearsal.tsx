@@ -1,7 +1,7 @@
 import { type FormEvent, useRef, useState } from 'react';
 import type { SessionSnapshot } from '../../../../packages/contracts/types';
 import { api, message, uid } from './api';
-import { DemoEntry } from '../demo/Roadshow';
+import { Welcome } from '../demo/Pitch';
 
 export default function QuickRehearsal({ token }: { token: string }) {
   const [script, setScript] = useState('');
@@ -26,8 +26,13 @@ export default function QuickRehearsal({ token }: { token: string }) {
     }
   }
 
-  return <main className="quick-entry">
-    <DemoEntry disabled={starting} />
+  return <main className="quick-entry welcome-home">
+    <Welcome disabled={starting} team={<><a className="button primary" href="/setup" onClick={e => {
+      if (starting || (script.trim() && !window.confirm('离开后当前试讲稿将丢失，继续开始团队排练？'))) e.preventDefault();
+    }}>开始团队排练</a>
+      <a className="button" href="/stage" onClick={e => {
+        if (starting || (script.trim() && !confirm('离开后当前试讲稿将丢失，继续现场路演？'))) e.preventDefault();
+      }}>现场路演</a></>}/>
     <form className="entry-form" onSubmit={start} aria-busy={starting}>
       <h1>快速试讲</h1>
       <div className="quick-entry-actions">
@@ -41,7 +46,7 @@ export default function QuickRehearsal({ token }: { token: string }) {
         }}>打开团队工作台</a>}
       </div>
       <label className="field">讲稿
-        <textarea aria-label="讲稿" autoFocus={matchMedia('(pointer: fine)').matches} rows={10} maxLength={20000} required
+        <textarea aria-label="讲稿" rows={10} maxLength={20000} required
           placeholder="在这里粘贴一段讲稿" value={script} readOnly={starting}
           onChange={event => {
             setScript(event.target.value);

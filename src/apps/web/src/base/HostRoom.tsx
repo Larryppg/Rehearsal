@@ -8,6 +8,8 @@ import HostActions, { BaseProposal } from './HostActions';
 import AudioPanel, { type AudioControls } from './AudioPanel';
 import { ExperienceSlot } from './ExperienceSlot';
 import { TeamBrief } from './TeamBrief';
+import { StageRoom, isPitch } from './Stage';
+import { RoleDeck } from './RoleDeck';
 
 const Console = lazy(() => import('../enhanced/Console'));
 
@@ -38,7 +40,7 @@ export default function HostRoom({ id, access, quick = false }: { id: string; ac
     setNotice('');
     try {
       let basis = state;
-      if (action === 'session.end' || action === 'session.pause' || action === 'session.abort') {
+      if (action === 'session.end' || action === 'session.pause' || action === 'session.abort' || action === 'speaker.set') {
         await audioControls.current?.flush();
         basis = await api<SessionSnapshot>(path + '/snapshot', access.token);
       }
@@ -68,6 +70,7 @@ export default function HostRoom({ id, access, quick = false }: { id: string; ac
   const estimateCurrent = team && connected && team.confidence !== 'LOW' && team.basis_state_rev === state.state_rev;
   const title = quick ? '快速试讲' : '主持控制台';
   const actions = { plan, state: { ...state, elapsed_ms: elapsed }, access, disabled, dispatch };
+  const stage = !quick && location.search === '?stage' && isPitch(plan);
   const navigation = <>
     {!quick && <><h3>段落顺序</h3>
     <div className="segment-list">{plan.segments.map(segment => {
@@ -160,7 +163,8 @@ export default function HostRoom({ id, access, quick = false }: { id: string; ac
     </div>
   </>;
 
-  return <main className="room-shell room-dark">
+  const hostView = stage ? <StageRoom {...actions} connected={connected} notice={notice || error} /> :
+    <main className="room-shell room-dark">
     {!quick && <nav className="room-breadcrumb">
       <a href={'/projects/' + project}>讲稿工作台</a><span>›</span><span>{title}</span>
     </nav>}
@@ -180,4 +184,10 @@ export default function HostRoom({ id, access, quick = false }: { id: string; ac
       disabled={disabled} dispatch={dispatch} quick={quick} /></div>}
     {!quick && <HostActions {...actions} />}
   </main>;
+  if (quick) return hostView;
+  return <RoleDeck state={state} plan={plan} access={access} online={connected} disabled={disabled}
+    onSwitch={async () => { await audioControls.current?.flush(); }}
+    changeSpeaker={speaker_id => dispatch('speaker.set', {speaker_id, reason:'总控确认换人'})}>
+    {hostView}
+  </RoleDeck>;
 }

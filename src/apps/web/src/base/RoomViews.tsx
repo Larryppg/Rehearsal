@@ -1,9 +1,11 @@
-import { type FormEvent, lazy, useState } from 'react';
+import { type FormEvent, lazy, useLayoutEffect, useState } from 'react';
 import type { Command, CommandResult, MemberView, PublicView, RoleToken } from '../../../../packages/contracts/types';
 import { api, formatClock, message, uid } from './api';
 import { phaseLabel, useRoom } from './connection';
-import { ScriptChange } from './TeamBrief';
+import { Cue, ScriptChange } from './TeamBrief';
 import { ExperienceSlot } from './ExperienceSlot';
+import { DeviceAudio } from './DeviceAudio';
+import { Header } from './brand';
 
 const Console = lazy(() => import('../enhanced/Console'));
 
@@ -45,10 +47,49 @@ export function JoinRoom({ onJoin }: { onJoin: (room: string, access: RoleToken)
   </main>;
 }
 
-export function MemberRoom({ id, access }: { id: string; access: RoleToken }) {
+export function MemberSeats({ id, access }: {id:string; access:RoleToken}) {
+  const [roles, setRoles] = useState([access]);
+  const [selected, select] = useState(access);
+  const [speaker, update] = useState<string|null>(null);
+  const [code, setCode] = useState('');
+  const [error, warn] = useState('');
+  const [busy, wait] = useState(false);
+  const [open, toggle] = useState(false);
+  async function add(e:FormEvent) {
+    e.preventDefault();
+    wait(true); warn('');
+    try {
+      const token = await api<RoleToken>('/sessions/'+id+'/join', undefined, {code:code.trim()});
+      setRoles(old => [...old.filter(r => r.actor_id !== token.actor_id),token]);
+      setCode(''); select(token); toggle(false);
+    } catch (e) { warn(message(e)); } finally { wait(false); }
+  }
+  return <>
+    <Header><button aria-expanded={open} onClick={()=>toggle(!open)}>切换角色</button></Header>
+    {open && <nav className="role-rail" aria-label="已授权角色">
+      {roles.map((r,i)=><button key={r.actor_id} aria-pressed={selected === r} onClick={()=>{
+        select(r); toggle(false);
+      }}>{r.role==='MEMBER'?'讲者席':'投影预览'} {i+1}</button>)}
+      <form onSubmit={add}><input type="password" aria-label="新角色邀请码" required placeholder="本房间一次性邀请码"
+        value={code} onChange={e => setCode(e.target.value)}/><button disabled={busy}>加入并切换</button></form>
+      {error && <span role="alert">{error}</span>}
+    </nav>}
+    <DeviceAudio speaker={speaker} name={'讲者席 '+(roles.indexOf(selected)+1)} running={!!speaker}/>
+    {selected.role==='MEMBER' ? <MemberRoom key={selected.token} id={id} access={selected} onSpeaking={update}/> :
+      <DisplayRoom key={selected.token} id={id} access={selected}/>}
+  </>;
+}
+
+export function MemberRoom({ id, access, onSpeaking }: { id: string; access: RoleToken; onSpeaking?:(id:string|null)=>void }) {
   const { state, status, elapsed, error, refresh } = useRoom<MemberView>(id, access);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const speaking = status === 'ONLINE' && state?.phase === 'RUNNING' && state.active_speaker === state.member_id
+    ? state.member_id : null;
+  useLayoutEffect(() => {
+    onSpeaking?.(speaking);
+    return () => onSpeaking?.(null);
+  }, [speaking, onSpeaking]);
   if (!state) return <main className="room-shell room-dark"><p role="status">{error || '正在连接成员端…'}</p></main>;
   const mine = state.active_speaker === state.member_id;
   const segment = state.own_segments.find(item => item.id === state.cursor);
@@ -76,9 +117,10 @@ export function MemberRoom({ id, access }: { id: string; access: RoleToken }) {
     }
   }
   const stale = !!proposal && (proposal.expires_ms <= elapsed || proposal.basis_state_rev !== state.state_rev);
-  const baseline = <div className="room-grid">
+  const baseline = <div className="room-grid member-grid">
       <section className="room-panel">
         <div className="panel-heading"><h2>{segment ? '当前段落' : '我的讲稿'}</h2></div>
+        {mine && segment && live && <Cue variant={selected(segment)}/>}
         {(segment ? [segment] : state.own_segments).map(item => <div className="script-text" key={item.id}>
           {selected(item)?.blocks.map(block => <div className="script-block" key={block.id}>{block.text}</div>)}
         </div>)}
@@ -89,13 +131,14 @@ export function MemberRoom({ id, access }: { id: string; access: RoleToken }) {
         {mine && live && online && state.identity_state === 'ACTIVE' && <p>轮到你发言</p>}
         <div className="panel-heading"><h2>我的剩余预算</h2><span>{formatClock(state.budget_ms)} 总预算</span></div>
         <output className="room-clock">{formatClock(state.budget_ms - ownTime)}</output>
-        {online && !mine && state.entry_eta_ms !== null && <p className="muted">按讲稿估算约 {formatClock(state.entry_eta_ms)} 后登场</p>}
+        {!mine && live && <p className="entry-clock">预计上台 · {online && state.entry_eta_ms != null
+          ? '约 ' + formatClock(state.entry_eta_ms) + ' 后（按讲稿）' : '等待同步或主持提示'}</p>}
         {online && state.eta && <p className="muted">{state.eta.confidence === 'LOW' || state.eta.basis_state_rev !== state.state_rev
           ? '语速样本不足或估计待更新'
           : <>预计需时 {formatClock(state.eta.low_ms)}–{formatClock(state.eta.high_ms)}</>}</p>}
         {openProposal && <div className="proposal-card">
           <div className="panel-heading"><h3>请确认我的调整</h3>
-            {!stale && online && <span>剩余 {Math.ceil((proposal.expires_ms - elapsed) / 1000)} 秒</span>}
+            {!stale && online && !proposal.own_ack && <span>还可确认 {Math.ceil((proposal.expires_ms - elapsed) / 1000)} 秒</span>}
           </div>
           <strong className="budget-change">{formatClock(state.budget_ms)} → {formatClock(proposal.own_budget_ms)}</strong>
           {state.own_segments.filter(item => state.own_selected_variants[item.id] !== proposal.own_selected_variants[item.id]).map(item => {
@@ -115,7 +158,7 @@ export function MemberRoom({ id, access }: { id: string; access: RoleToken }) {
             <button className="primary" disabled={stale || !online || busy || proposal.own_ack}
               onClick={() => dispatch('proposal.approve', { proposal_id: proposal.id })}>{proposal.own_ack ? '已确认' : '确认调整'}</button>
             <button disabled={stale || !online || busy} onClick={() => dispatch('proposal.reject',
-              { proposal_id: proposal.id, reason: '成员拒绝调整' })}>拒绝</button>
+              { proposal_id: proposal.id, reason: '成员拒绝调整' })}>拒绝 · 保留原稿</button>
           </div>
         </div>}
       </section>
