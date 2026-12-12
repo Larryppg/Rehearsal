@@ -6,11 +6,13 @@ import hashlib
 import hmac
 import os
 import secrets
-from time import time
+from threading import Lock
+from time import monotonic, time
 
 from rehearsal_core import Principal, require
 from src.packages.contracts import DOC
 
+from .launch_ticket import LocalLaunch
 from .storage import Repository
 
 
@@ -42,8 +44,11 @@ class Grant:
 
 
 class Credentials:
-    def __init__(self, repo: Repository):
+    def __init__(self, repo: Repository, local_launch: LocalLaunch | None = None):
         self.repo = repo
+        self.local_launch = local_launch
+        self.launch_lock = Lock()
+        self.used_launch_nonces: dict[str, int] = {}
         self.attempts: dict[tuple[str, str], deque[float]] = defaultdict(deque)
         repo.db.executescript("""
             CREATE TABLE IF NOT EXISTS tokens (
@@ -77,6 +82,24 @@ class Credentials:
         require(hmac.compare_digest(digest(submitted), digest(configured)),
                 "UNAUTHENTICATED", "主持凭据无效")
         return self.issue(Principal("host", "HOST"), None)
+
+    def redeem_launch(self, launch: LocalLaunch, ticket: str) -> DOC:
+        with self.launch_lock:
+            now = int(monotonic())
+            proof = launch.verify(os.getenv("HOST_SECRET", ""), ticket, now)
+            require(proof is not None, "UNAUTHENTICATED", "启动链接已失效，请双击 START.bat")
+            nonce, expires = proof
+            self.used_launch_nonces = {key: expiry for key, expiry in self.used_launch_nonces.items()
+                                      if expiry > now}
+            require(nonce not in self.used_launch_nonces, "UNAUTHENTICATED", "启动链接已使用，请双击 START.bat")
+            token = self.issue(Principal("host", "HOST"), None)
+            self.used_launch_nonces[nonce] = expires
+            return token
+
+    def logout_host(self, token: str | None) -> None:
+        self.authenticate(token, None, host_only=True)
+        assert token is not None
+        self.repo.db.execute("DELETE FROM tokens WHERE digest = ?", (digest(token),))
 
     def issue(self, actor: Principal, room: str | None) -> DOC:
         token = secrets.token_urlsafe(32)

@@ -233,11 +233,14 @@ button,.button {
 }
 
 .room-dark {
+  --night: #0a1929;
+  --night-panel: #112538;
+  --mint: #84ebce;
   background: var(--night);
   color: var(--night-text);
-  --paper: #193931;
-  --outline: #35534a;
-  --faint: #a9c2b5;
+  --paper: #1b344b;
+  --outline: #34516b;
+  --faint: #b3c9dc;
 }
 
 .room-dark .primary {

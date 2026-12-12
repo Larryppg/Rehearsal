@@ -1,0 +1,33 @@
+.experience {
+  color-scheme: dark;
+  --bg: #0c211f;
+  --panel: #132d29;
+  --ink: #edf8f1;
+  --muted: #b5cec3;
+  --line: #42635a;
+  --accent: #a5d8ff;
+  --confirm: #96e9b7;
+  --warn: #ffd08a;
+  --error: #ffadb2;
+  --radius: 10px;
+  --space: 8px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.experience :is(button,select) { min-height: 44px; max-width: 100%; }
+.experience :is(input,select) { accent-color: var(--confirm); }
+.experience :focus-visible { outline: 3px solid #f4d493; outline-offset: 2px; }
+.experience .xp-heading { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.experience .xp-heading h2 { font-size: 1.16rem; margin: 0; }
+.experience .xp-note { color: var(--muted); font-size: .9rem; line-height: 1.65; }
+.experience .xp-alert { color: var(--warn); }
+.experience .xp-panel { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 16px; }
+@media (max-width: 767px) {
+  .experience .xp-panel { padding: 12px; }
+  .experience .xp-heading { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience, .experience * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

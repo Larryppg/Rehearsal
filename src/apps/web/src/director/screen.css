@@ -1,0 +1,58 @@
+*{box-sizing:border-box}
+:root{font:16px/1.6 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;color:#153630;background:#f1f4ee;font-synthesis:none}
+body,h1,h2,p{margin:0}
+main{max-width:1210px;margin:auto;padding:0 22px 38px}
+header,.top,.brand,.actions,.handoff,nav,.label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.top,.label{justify-content:space-between}
+header{padding:19px 0 16px}
+.brand{font-weight:700;font-size:21px;gap:12px;letter-spacing:-.04em}
+.brand i{display:grid;place-items:center;background:#153e36;color:#ceff83;border-radius:11px;width:37px;height:37px;font-style:normal}
+.brand span{font-size:15px;font-weight:500;border-left:1px solid #becdc2;padding-left:13px;letter-spacing:.04em}
+small,.hint,.actions span,.label span{font-size:14px;color:#567168}
+button{font:inherit;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #cad9cf;background:white;padding:8px 15px;min-height:40px;color:inherit;cursor:pointer;transition:background .15s}
+button:hover:not(:disabled){background:#e0f6cb;color:#123d34}
+button:disabled{opacity:.52;cursor:default}
+nav{border-block:1px solid #d4dfd3;padding:8px 0;margin-bottom:16px}
+nav button{background:none;border:0;flex:1;white-space:nowrap}
+button[aria-pressed=true],.solid{background:#146451;color:white;border-color:transparent}
+article,.projection{border-radius:22px;padding:23px 30px;color:white;background:radial-gradient(ellipse at 100% -15%,#286858,transparent 64%),#0e342f}
+article small,.projection small{color:#b5dccc;letter-spacing:.06em}
+h1{font-size:clamp(23px,2.6vw,37px);letter-spacing:-.035em;margin-top:5px;line-height:1.3}
+.clock,.big{font:600 clamp(40px,5vw,72px)/1.1 ui-monospace,Consolas,monospace;color:#c8fc88;letter-spacing:-.06em}
+.clock span{font-size:20px;color:#d2e5dc;letter-spacing:-.03em}
+.track{display:flex;height:7px;gap:4px;margin:22px 0 17px}
+.track div{border-radius:10px;background:#47776a}
+.track div[data-on=true]{background:#c8fc88}
+article button{color:white;background:#ffffff0f;border:1px solid #ffffff40}
+article button[aria-pressed=true],.lime{background:#cefa90;color:#103c32}
+.hint{margin:12px 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}
+.card{border-radius:18px;padding:22px 25px;background:white;border:1px solid #d8e3d9;min-width:0}
+.grid>div .card+.card{margin-top:14px}
+.label{font-size:14px;letter-spacing:.04em;font-weight:700;color:#24715c}
+.label span{font-weight:400}
+h2{margin:12px 0 7px;font-size:23px;line-height:1.4}
+p{margin:9px 0 15px}
+.cut{padding:10px 15px;background:#fff3da;color:#7c4d1b;border-left:3px solid #db9d49}
+b{color:#1a6754}
+.rule{height:1px;background:#dbe5dc;margin:18px 0 12px}
+.label+.actions{margin-top:10px}
+.big{color:#175c4b;margin:26px 0}
+ol{list-style:none;margin:12px 0 0;padding:0}
+li{display:grid;grid-template-columns:55px 82px 1fr;gap:5px;border-top:1px solid #e2eae4;padding:9px 0;font-size:14px}
+time{font-variant-numeric:tabular-nums}
+.projection{text-align:center;min-height:42vh;display:grid;place-content:center}
+.projection h2{font-size:clamp(27px,5vw,72px);margin:18px}
+@media(max-width:800px){
+ main{padding:0 12px 30px}
+ .grid{grid-template-columns:1fr}
+ nav{gap:4px}
+ nav button,article button{padding:6px 10px;font-size:14px}
+ article,.card{padding:17px}
+ .clock span{font-size:16px}
+ .track{margin:12px 0}
+ header{padding:12px 0}
+ .brand{font-size:18px}
+ .hint{font-size:13px}
+ .handoff small:first-child{width:100%}
+}

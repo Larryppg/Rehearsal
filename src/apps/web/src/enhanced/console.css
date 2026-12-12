@@ -1,0 +1,49 @@
+.c-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .65fr);
+  align-items: start;
+  gap: 16px;
+}
+.c-console .xp-panel { margin: 0; min-width: 0; }
+.c-console h2 { font-size: 1.1rem; margin: 0; }
+.c-console h3 { margin: 24px 0 10px; font-size: .93rem; color: var(--muted); }
+.c-console .xp-heading span { color: var(--muted); font-size: .9rem; }
+.c-console .c-script { margin: 16px 0; }
+.c-console .c-block {
+  margin: 12px 0;
+  padding: 6px 0 6px 16px;
+  border-left: 3px solid var(--line);
+}
+.c-console .c-block[data-covered=true] { border-color: var(--confirm); }
+.c-console .c-block p {
+  font-size: clamp(1.18rem, 2.05vw, 1.6rem);
+  margin: 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.c-console .c-block button { margin-top: 8px; font-size: .82rem; color: var(--accent); }
+.c-console .c-time, .c-console .room-clock {
+  display: block;
+  font-size: clamp(2.55rem, 6vw, 3.65rem);
+  letter-spacing: -.035em;
+  color: var(--confirm);
+  margin: 8px 0;
+}
+.c-console .c-budget { margin: 12px 0; font-size: .92rem; }
+.c-console .c-budget div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.c-console progress { width: 100%; accent-color: var(--accent); height: 12px; }
+.c-console .c-proposal, .c-console .c-cue {
+  margin: 16px 0;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius);
+  line-height: 1.5;
+}
+.c-console .c-proposal summary { cursor: pointer; min-height: 44px; color: var(--accent); }
+.c-console .c-vote { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 767px) {
+  .c-console { grid-template-columns: minmax(0, 1fr); }
+  .c-console .c-clock { grid-row: 1; }
+}

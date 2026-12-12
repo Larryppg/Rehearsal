@@ -138,7 +138,7 @@ def marker_matches(path: Path, instance_id: str) -> bool:
 
 
 async def serve_workbench(port: int, instance_id: str) -> None:
-    server = make_server(HOST, port)
+    server = make_server(HOST, port, local_instance=instance_id)
     server.config.timeout_graceful_shutdown = 5
 
     async def watch_stop():
@@ -194,14 +194,26 @@ def wait_for_workbench(instance: dict, process=None) -> None:
     raise RuntimeError(f"工作台未就绪。请查看日志：{LOG}")
 
 
-def open_workbench(port: int) -> None:
+def open_workbench(instance: dict) -> None:
+    port = instance["port"]
     url = f"http://{HOST}:{port}/"
     print(f"Rehearsal 工作台已就绪：{url}")
-    print("请用项目根目录 .env 中的 HOST_SECRET 登录；如通过系统环境变量配置，请使用该值。")
+    target = url
+    if instance.get("startup_login") == 1:
+        load_environment()
+        secret = os.getenv("HOST_SECRET", "")
+        if len(secret.encode()) >= 32:
+            sys.path.insert(0, str(ROOT / "src" / "apps" / "server"))
+            from rehearsal.launch_ticket import LocalLaunch
+
+            ticket = LocalLaunch(instance["id"], port).mint(secret)
+            target = f"{url}#launch={ticket}"
+    else:
+        print("当前实例使用手动主持登录。停止后重新启动即可使用本机免输密钥登录。")
     try:
-        os.startfile(url)
+        os.startfile(target)
     except OSError:
-        print("未能打开默认浏览器。请手动访问上述地址。")
+        print("未能打开默认浏览器。请再次双击 START.bat，或手动访问上述地址并登录。")
 
 
 def start(requested_port: int | None) -> None:
@@ -213,7 +225,7 @@ def start(requested_port: int | None) -> None:
         if requested_port is not None and requested_port != port:
             raise RuntimeError(f"本项目已在端口 {port} 运行。请先执行 STOP.bat，再使用其他端口启动。")
         wait_for_workbench(instance)
-        open_workbench(port)
+        open_workbench(instance)
         return
 
     configure_environment()
@@ -227,7 +239,7 @@ def start(requested_port: int | None) -> None:
     prepare_dependencies()
     check_port(port)
 
-    instance = {"id": secrets.token_hex(16), "port": port}
+    instance = {"id": secrets.token_hex(16), "port": port, "startup_login": 1}
     write_instance(instance)
     print(f"正在启动本机服务。日志：{LOG}", flush=True)
     with LOG.open("wb") as log:
@@ -241,7 +253,7 @@ def start(requested_port: int | None) -> None:
     except (RuntimeError, KeyboardInterrupt):
         STOP.write_text(instance["id"], encoding="ascii")
         raise
-    open_workbench(port)
+    open_workbench(instance)
 
 
 def stop() -> None:

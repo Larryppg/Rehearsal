@@ -1,0 +1,6 @@
+.simulation-banner { position: sticky; top: 0; z-index: 4; padding: 10px 16px; background: #fff4cf; color: #5c3f00; font-weight: 700; }
+.demo-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.demo-toolbar button[aria-pressed=true] { color: var(--bg); background: var(--confirm); }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%),1fr)); gap: 16px; }
+.demo-grid h2 { font-size: 1.16rem; }
+.demo-grid button { margin-left: 12px; }

@@ -16,14 +16,21 @@ def load_environment() -> None:
                 os.environ.setdefault(key, value.strip().strip('"').strip("'"))
 
 
-def make_server(host: str, port: int):
+def make_server(host: str, port: int, *, local_instance: str | None = None):
     import uvicorn
 
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "src" / "apps" / "server"))
     os.chdir(ROOT)
+
+    from rehearsal.launch_ticket import LOOPBACK, LocalLaunch
+    from rehearsal.main import create_app
+
+    if local_instance is not None and (host != LOOPBACK or os.getenv("APP_ENV") == "production"):
+        raise ValueError("本机免输密钥启动仅支持 Windows 一键启动的回环实例")
+    launch = LocalLaunch(local_instance, port) if local_instance is not None else None
     return uvicorn.Server(uvicorn.Config(
-        "rehearsal.main:create_app", host=host, port=port, factory=True,
+        create_app(local_launch=launch), host=host, port=port, proxy_headers=launch is None,
         workers=1, access_log=False, ws_max_size=65536, ws_max_queue=20,
     ))
 

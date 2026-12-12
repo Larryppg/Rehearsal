@@ -55,6 +55,7 @@ export function useRoom<T extends View>(id: string, access: RoleToken) {
   const [status, setStatus] = useState<Status>('CONNECTING');
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
+  const [lastFinal, setLastFinal] = useState('');
   const [scheduleNotice, setScheduleNotice] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const current = useRef<T | undefined>(undefined);
@@ -99,6 +100,8 @@ export function useRoom<T extends View>(id: string, access: RoleToken) {
           return;
         }
         if (data.kind === 'snapshot') {
+          setPreview('');
+          setScheduleNotice('');
           adopt(data.view as T);
           delay = 1000;
           setError('');
@@ -111,7 +114,14 @@ export function useRoom<T extends View>(id: string, access: RoleToken) {
           if (seq !== lastSeq.current + 1) ws.send(JSON.stringify({ kind: 'snapshot.request' }));
           else if (data.kind === 'view.updated') adopt(data.view as T);
           else if (data.kind === 'event' && current.current && 'plan_rev' in current.current) {
-            if (data.event.type === 'speech.final') setPreview(data.event.payload.chunk.text);
+            if (data.event.type === 'speech.final') {
+              setLastFinal(data.event.payload.chunk.text);
+              setPreview('');
+            }
+            if (data.event.type === 'session.phase' || data.event.type === 'asr.changed') setPreview('');
+            if (data.event.type === 'proposal.changed' || data.event.type === 'schedule.applied' ||
+                data.event.type === 'session.phase' || data.event.type === 'cursor.changed' ||
+                data.event.type === 'speaker.changed') setScheduleNotice('');
             adopt(apply(current.current, data.event) as T);
           } else lastSeq.current = seq;
         }
@@ -123,6 +133,8 @@ export function useRoom<T extends View>(id: string, access: RoleToken) {
       };
       ws.onclose = event => {
         if (stopped) return;
+        setPreview('');
+        setScheduleNotice('');
         setStatus('OFFLINE');
         if (event.code === 4401 || event.code === 4403) return;
         retry = window.setTimeout(() => {
@@ -158,5 +170,5 @@ export function useRoom<T extends View>(id: string, access: RoleToken) {
     };
   }, [access.token, adopt, id]);
 
-  return { state, status, error, elapsed, preview, scheduleNotice, refresh };
+  return { state, status, error, elapsed, preview, lastFinal, scheduleNotice, refresh };
 }

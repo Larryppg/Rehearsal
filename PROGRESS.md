@@ -76,3 +76,85 @@
 - 发布基准为整合 B 模块后的 1a85517。包含 Windows 启动入口和 A15.3 的本地交付。根据 [B 交接记录](HANDOFF.md) 同步 B01–B07 的 BLOCKED 快照，保留真实语料、模型及集成验收条件。
 - Windows、Python 3.13.2、Node 24.14.0、Chromium。npm ci、前端生产构建、工程包校验和 Issue 导入器模拟回归退出 0。全量首次运行 118 项通过，A16.2 因 Windows 默认编码误读 UTF-8 中的测试成员名而超时。测试辅助函数显式读取 UTF-8 后，A16.2 单独复跑通过，python -m pytest src/tests -q 全量复跑 119 项通过，退出 0。
 - 本轮证据覆盖自动化测试和本地浏览器回环。真实团队现场、物理麦克风与 M4 量化门槛沿用 A21 的待验状态。原始音频、权重和本机配置留在测试环境。
+
+## 2026-12-12 · A15.4 离线路演与快速试讲素材
+
+- A 领取 A15.4。原有演示流程需要启动服务、准备分工、登录和多端配合。新增离线模拟材料与单人试用样稿，保留真实演示流程和 A21 阻塞状态。
+- 基线 1a85517。/root/proof 只读核对确认规则，/root/sample 和 /root/cover 分别在 data/ 下独立准备合成音频与封面插画。A 负责演示、测试和集成。
+
+## 2026-12-12 · A 审查 C 体验包并接入主仓
+
+- 接收 C01–C04、C13 交付，A 先复核 C01 和 A02 契约。主仓基线 1a85517，原有未提交工作与并行 A15.4 保留。按命名空间移植，主应用走默认关闭的独立开关，不替换基础路由。
+
+- C01 DONE。A 复核 ZIP 共享 JSON 与主仓一致，保留主仓构建与锁文件。独立预览 3 项通过，主应用构建与 validate_bundle 退出 0。继续验收 C02/C03，A 集成协作者 /root/review_views 和 /root/review_replay 分别处理控制台和离线复盘模块，工作路径分离。
+
+## 2026-12-12 · A15.5 自助演示
+
+- A 领取正式首页内置演示。两类入口共用本地模拟播放器，使用有授权说明的网上素材和中文讲稿。与独立文件 A15.4 和 A21 真实验收分开。
+- 按用户新要求加入时间轴拖动、跟随式字幕、本机中文合成语音、忘词、快慢、脱稿干预和恢复。首版三项 Edge 测试通过后继续扩展验收。
+- DONE。Windows / Python 3.13.2 / Node 24.14.0 / Edge。先复现登录页没有演示入口和播放器缺少滑块，新增断网复制测试再发现拖动后偶发停播。显式处理松手、取消和失焦后复测通过。首次试播发现旁白被截断，调整语速后默认流程 15 句均收到本机合成结束事件。独立文件为 `product/interactive/Rehearsal.html`。
+- `node src/apps/web/standalone/export-demo.mjs`、`npm.cmd --prefix src/apps/web run build` 和 `python src/scripts/validate_bundle.py` 退出 0。运行 `python -m pytest src/tests/e2e/test_a15_5.py src/tests/e2e/test_s1_windows_start.py src/tests/e2e/test_startup.py src/tests/e2e/test_a15_2.py src/tests/e2e/test_a15_4.py src/tests/e2e/test_a16_3.py src/tests/integration/test_s1_launch_auth.py -q --browser-channel msedge`，20 项通过，退出 0。截图、音色事件和报告在 `data/reports/entry-demo-1212/` 下的 `mobile.png`、`derail.png`、`narration.json`、`regression.xml`。全部为本机模拟，未采音或触发真实成员会话，A21 独立验收。
+
+## 2026-12-12 · A16.3 终场冲刺
+
+- A 领取。基线 1a85517，保留并行 A15.4、A15.5、C 集成与启动器工作，仅增量接线。A21 仍缺真实多人现场证据。
+
+## 2026-12-12 · A16.3 验收
+
+- BLOCKED。Windows / Node 24.14.0 / Python 3.13.2 / Edge。先验证填入示例、开场检查、手动选精简稿、复盘建议缺失，逐项实现。首次 Edge 沙箱启动失败，改用获准的本机无头浏览器。独立副本初次遗漏预览 fixtures 导致类型检查失败，最终按完整 src 清单离线安装并构建通过。
+- 领取时遗漏依赖状态核对，误标 DONE 后 validate_bundle 退出 1。next_task 确认 A16.2、A18 尚为 BLOCKED，已撤销完成标记，保留全部依赖。现有功能仅作本机预演，必要时回退手动录入和确认。上游验收完成后重跑 A16.3 和任务图校验方可结项。
+- npm.cmd --prefix src/apps/web run build、python -m pytest src/tests/unit src/tests/integration -q（134 通过）、python -m pytest src/tests/e2e --browser-channel msedge -q（32 通过）、python src/scripts/validate_bundle.py、git diff --check 均退出 0。并行首页海报迁移后，独立副本路演、A16.3、投影 12 项通过。详见 [测试范围、复现和截图](docs/a16-3/README.md)。
+- 仅测试本机服务器、浏览器与合成样例。A21 真实多人设备、语音、现场量化仍 BLOCKED。启动器、路演及增强模块仍与其他窗口共享未提交文件，本轮未混合提交或推送。
+
+## 2026-12-12 · A15.6 多角色模拟
+
+- A 接手展示范围，确认 A15.5 DONE，基线 1a85517，保留其他集成与所有 BLOCKED。先补行为测试，再从演示状态还原视图。
+
+- A15.6 DONE。旧版缺「我来处理」，新用例先失败。原回归发现拒绝后花园举例未在首屏展开，补回后原测试全部通过。保留图书馆材料、A15.5 测试及其他窗口改动。
+- 2026-12-12 Windows、Edge、Python 3.13.2、Node 24.14.0。npm.cmd --prefix src/apps/web run build、node src/apps/web/standalone/export-demo.mjs、相关回归 28 项（含新增 8 项）、python src/scripts/validate_bundle.py、git diff --check 均退出 0。见 [命令、分支对照和八张截图](docs/a15-6/README.md)，本机报告 data/reports/a15-6-results.xml。
+- [单文件](product/interactive/Rehearsal.html) 复制到临时空目录后通过断网导览、拒绝和全屏公开页检查。后台为只读概念，时间和证据全为模拟，未改真实角色、A21 或任何 BLOCKED 任务。未提交、未推送。
+
+## 2026-12-12 · 首次使用与路演需求移交
+
+- 本机 1a85517 加未提交工作区。复核两版离线模拟、PPT 文本、首页和四人流程。将 [执行单](docs/UX_DELIVERY.md) 交给「Rehearsal 最终冲刺实施与演示验收」会话，由 A 串行领取。新增 A15.7、A15.8、A16.4、A15.9、A18.1。未领取实现任务，未修改业务代码、原有依赖或验收门槛。
+- Windows / 仓库 .venv。python src/scripts/validate_bundle.py、python src/scripts/next_task.py --owner A --max-stage M5、git diff --check 均退出 0。共 67 项，43 个原编号保留。首批可领取 A15.7、A16.4。A15.9 需另核 A15.4 接手状态，A18.1 等待 A18。这里只验证文档和任务图，未验收新增软件功能或现场实测。
+
+- 2026-12-12 · A · A15.7 IN_PROGRESS · 基线 1a85517 加工作区。
+
+- 2026-12-12 · A · A15.7 DONE · 基线 1a85517 加工作区。
+- Windows / Edge。旧版看 60 秒演示按钮缺失。新首页、站内及离线主线完成。构建、导出、任务单 Edge 18 项（含原星际行为）、validate_bundle、git diff --check 均退出 0。[截图及命令](docs/a15-7/README.md)。无真人试用或实测，回退保留 90 秒逐页版。
+
+- 2026-12-12 · A · A15.8 IN_PROGRESS · 基线 1a85517 加工作区。
+
+- 2026-12-12 · A · A15.8 DONE · 基线 1a85517 加工作区。
+- Windows Edge。原入口找不到四人样稿。构建、任务单 11 测试、文档校验和差异检查退出 0。[三次点击、七次核稿及恢复证据](docs/a15-8/README.md)。
+
+- 2026-12-12 · A · A16.4 IN_PROGRESS · 基线 1a85517 加工作区。
+
+- 2026-12-12 · A · A16.4 DONE · 基线 1a85517 加工作区。
+- Windows Edge。构建、10 个任务单测试、文档与差异检查退出 0。[首屏与双窗口](docs/a16-4/README.md)。未解除 A16.3。
+
+- 2026-12-12 · A · A15.4 IN_PROGRESS 接手。原执行会话已中断且未加载，依赖 A15.3 DONE。保留原成果复验。
+
+- 2026-12-12 · A · A15.4 DONE · 基线 1a85517 加工作区。
+- Windows Edge，python -m pytest src/tests/e2e/test_a15_4.py -q --browser-channel msedge 两项通过，validate_bundle.py 与 PowerPoint 16.0 只读 check.ps1 -Tag preUX 均退出 0。逐页核对 7 张图与备注，原 PPT SHA256 66e3421dfc6e368ade62d73a0c3af90e5b77fdcf06baf6910aa798812163a93a。单文件断网模拟、确认与拒绝、样稿可用。回退手动翻页。
+
+- 2026-12-12 · A · A15.9 IN_PROGRESS · 基线 1a85517 加工作区。
+
+- 2026-12-12 · A · A15.9 DONE · 基线 1a85517 加工作区。
+- 原试讲稿缺必讲句和试点结论，已对齐两版模拟与七页 PPT。Windows 构建、Edge 7 项、PowerPoint 逐页预览、包校验与 git diff --check 退出 0。[证据、来源与限制](docs/a15-9/README.md)。本地样音受忽略规则影响，离线 HTML 不依赖它。A18.1 经 next_task 确认依赖 A18=BLOCKED，保持 TODO，A21 未验。
+2026-12-12 · A · A15.10 IN_PROGRESS · 1a85517 加现有工作区，独立真实协作路演。
+
+2026-12-12 · A · A15.10 DONE · Windows / Python 3.13.2 / Edge。原构建缺现场路演入口，新增测试退出 1。npm.cmd --prefix src/apps/web run build 退出 0。$env:STAGE_CAPTURE='1'; .venv\Scripts\python.exe -m pytest src/tests/e2e/test_a15_10.py src/tests/e2e/test_a16_4.py src/tests/e2e/test_a15_8.py src/tests/e2e/test_a16.py -q --browser chromium --browser-channel msedge -x --tb=short --disable-warnings 退出 0，7 passed，18 warnings。git diff --check 退出 0。真实本机服务、临时库、虚构示例稿，三独立上下文同意和拒绝、撤回、换人、刷新与复盘，另验同浏览器新窗口无主持身份。[证据](docs/a15-10/README.md)。不含真实音频和跨设备验收，A21 状态不变。保留混合工作区未提交修改。
+2026-12-12 · A · A15.11 IN_PROGRESS · 接续现场路演，分开总控视角和实际发言人。
+
+2026-12-12 · A · A15.11 DONE · Windows 及本机 Edge，基线 1a85517 加工作区。先复现换人继承音频授权 test_a15_11.py 退出 1。新增角色栏使 A16.4 首屏确认按钮被挤出，调整待确认布局后回归通过。
+- npm.cmd --prefix src/apps/web run build 退出 0。分享文件与 dist/director.html SHA256 一致，2D863160441241FD948BF5D1B8003425C3B4E98762B3DA68A3B629D09B35F2F2。
+- .venv\Scripts\python.exe -m pytest src/tests/unit src/tests/integration -q --disable-warnings --tb=short 退出 0，135 passed / 1 warning。
+- .venv\Scripts\python.exe -m pytest src/tests/e2e/test_a15_11.py src/tests/e2e/test_a15_10.py src/tests/e2e/test_a16_4.py src/tests/e2e/test_a16.py src/tests/e2e/test_a15_2.py src/tests/e2e/test_a16_3.py --browser chromium --browser-channel msedge -q --disable-warnings --tb=short 退出 0，16 passed / 37 warnings。增加断网条件后单独复跑 A15.11，4 passed / 11 warnings，退出 0。git diff --check 退出 0。
+- [使用与证据](docs/a15-11/README.md)。浏览器真实服务测试和分享版模拟分开。本机虚拟麦克风，未实测物理设备、未发布。保持原工作区未提交修改，未标记 A21。
+
+### GitHub 公开包复核 · A15.11
+
+- 前述 SHA256 对应交付时的本地版本。公开分享版补齐 React、React DOM 和 Scheduler 许可后重新构建，`product/director/Rehearsal.html` 与构建输出一致。公开版 SHA256 为 `4AE9E6EBAD0CACD0440D178B8F8D4BDCE25BADCA80E22AF4E7ECB7F9614DE897`。
+- 将音频授权单元测试改为 test_a15_11_consent.py，避免与端到端测试重名。麦克风测试使用 Playwright 配置的浏览器通道，默认 Chromium，也支持指定 Edge。合成样音留在本地，使用说明保留对应讲稿。
