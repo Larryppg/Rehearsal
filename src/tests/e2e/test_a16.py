@@ -14,7 +14,7 @@ def create_room(local_server):
         access = {**auth, "actor_id": "host"}
         client.headers["Authorization"] = "Bearer " + access["token"]
         project = client.post("/api/v1/projects", json={"title": "Practice"}).json()
-        payload = json.loads((ROOT / "src/tests/fixtures/session_simulation.json").read_text())["plan"]
+        payload = json.loads((ROOT / "src/tests/fixtures/session_simulation.json").read_text(encoding="utf-8"))["plan"]
         draft = client.post("/api/v1/projects/" + project["id"] + "/plans",
                             json={**payload, "status": "DRAFT"}).json()
         plan_url = "/api/v1/plans/" + draft["id"]
