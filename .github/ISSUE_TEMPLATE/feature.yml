@@ -1,0 +1,26 @@
+name: 功能任务
+description: 提议一项可独立交付的功能或集成任务
+title: "[功能] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标与使用场景
+      description: 说明用户需求、范围和期望结果。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 角色、阶段、优先级与依赖
+      description: 提议 A/B/C、M0–M6、P0–P2，列出任务 ID、可改文件及共享契约影响。正式编号由 A 分配。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 实现要求、验收与回退
+      description: 写出实现边界、具体测试命令、通过标准与失败后的行为。
+    validations:
+      required: true

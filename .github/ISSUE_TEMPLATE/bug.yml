@@ -1,0 +1,25 @@
+name: 缺陷
+description: 报告已观察到的错误或回归
+title: "[缺陷] "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 实际与预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤与环境
+      description: 提供 commit、系统、浏览器、无敏感信息的最小样例和证据。公开 Issue 只附脱敏材料。
+    validations:
+      required: true
+  - type: textarea
+    id: regression
+    attributes:
+      label: 关联任务、影响范围与验收
+      description: 列出关联 Issue、受影响角色或模块、临时绕行办法以及回归测试。
+    validations:
+      required: true

@@ -1,6 +1,6 @@
 # TODO — Agent 可执行开发 Backlog V4.0
 
-所有任务初始 `TODO`；保持 43 个原始 ID，新增细分子项。A-only 默认执行 A 的 M0–M4 主线；M5 及 M6 自愿选择，B/C 不自动分配。M0–M4 P0、M5 P1、M6 P2（V3 推荐 P1 支线 C05–C09 在 M6 仍列 P1 可选）。`DONE` 只能在实际测试与验收通过后标记；`IN_PROGRESS` 领取中；`BLOCKED` 记录根因与恢复条件。状态字段是唯一任务状态来源，下面复选框只用于便捷浏览，必须随 Status 同步。依赖是 Task ID；阶段顺序参见 MVP。B/C 从 A02 fixtures 起可独立开发，M5/M6 阶段标签只约束最终集成，不约束提前独立研发。非核心功能不得阻塞 M4。A01 自身建立测试运行框架，后续任务必须创建所列具体测试文件，不得以命令缺失、skip 或无测试通过。所有任务均可读全仓；可写范围不包含共享核心除非明确列出且 A 审核。每项都允许修改自己的 TODO 状态、PROGRESS 与本任务测试报告；同一模块多个任务避免同时修改同一文件。B/C 如需主仓接线，由 A 提交。
+所有任务初始 `TODO`；保持 43 个原始 ID，新增细分子项。A-only 默认执行 A 的 M0–M4 主线；M5 及 M6 自愿选择，B/C 不自动分配。M0–M4 P0、M5 P1、M6 P2（V3 推荐 P1 支线 C05–C09 在 M6 仍列 P1 可选）。`DONE` 只能在实际测试与验收通过后标记；`IN_PROGRESS` 领取中；`BLOCKED` 记录根因与恢复条件。[GitHub Issues](https://github.com/Larryppg/Rehearsal/issues) 管理跨成员状态，A 在此同步 Status 快照和复选框。依赖是 Task ID；阶段顺序参见 MVP。B/C 从 A02 fixtures 起可独立开发，M5/M6 阶段标签只约束最终集成，不约束提前独立研发。非核心功能不得阻塞 M4。A01 自身建立测试运行框架，后续任务必须创建所列具体测试文件，不得以命令缺失、skip 或无测试通过。所有任务均可读全仓；可写范围不包含共享核心除非明确列出且 A 审核。各成员在 Issue 和 PR 记录状态和测试结果，A 同步 TODO 和 PROGRESS；同一模块多个任务避免同时修改同一文件。B/C 如需主仓接线，由 A 提交。
 
 ## 快速领取顺序
 
@@ -18,7 +18,7 @@
 - Dependencies: NONE
 - Objective: 建立可复现的空仓库启动路径。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/DEPLOYMENT.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: README.md, src/README.md, src/apps/web/, src/apps/server/, src/scripts/run.py, src/tests/, .github/workflows/, .env.example, .gitignore, src/tests/integration/test_a01.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: README.md, src/README.md, src/apps/web/, src/apps/server/, src/scripts/run.py, src/tests/, .github/workflows/, .env.example, .gitignore, src/tests/integration/test_a01.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 建立 React/Vite 与 FastAPI 单实例，锁定依赖，配置 pytest 和浏览器测试 fixture；实现 /health 与基础启动/构建脚本；不下载未知模型。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 空仓库→可运行空应用、health、锁文件。
@@ -38,7 +38,7 @@
 - Dependencies: A01
 - Objective: 让所有人能独立开发。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md；docs/TEAM.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/contracts/, src/tests/fixtures/, src/scripts/validate_bundle.py, docs/CONTRACTS.md, src/tests/unit/test_a02.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/contracts/, src/tests/fixtures/, src/scripts/validate_bundle.py, docs/CONTRACTS.md, src/tests/unit/test_a02.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 校验 schema、生成或同步 Pydantic/TS 类型；补非法引用/错误码/角色投影/版本测试；公布冻结 commit。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: schema/JSON→两端类型、正负 fixtures。
@@ -58,7 +58,7 @@
 - Dependencies: A02
 - Objective: 实现可重放的会话状态机。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/session-core/, src/apps/server/, src/tests/unit/test_a03.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/session-core/, src/apps/server/, src/tests/unit/test_a03.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 实现创建/开始/暂停/恢复/结束/手动选段/成员/coverage，纯 reducer、权限/版本与幂等；时钟注入。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: Command+snapshot→events/result/new snapshot。
@@ -78,7 +78,7 @@
 - Dependencies: A03
 - Objective: 确保重启恢复真实历史。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/CONTRACTS.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/server/, src/packages/session-core/, src/scripts/, src/tests/integration/test_a04.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/server/, src/packages/session-core/, src/scripts/, src/tests/integration/test_a04.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: SQLite WAL 迁移；事务同时写 event/snapshot/command result；checkpoint 每秒；恢复 RUNNING→PAUSED。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: plan/event/clock→DB、replay snapshot。
@@ -98,7 +98,7 @@
 - Dependencies: A04,A15,A16
 - Objective: 多端接入且角色隔离。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/CONTRACTS.md；docs/ARCHITECTURE.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/server/, src/apps/web/src/base/, src/packages/session-core/, src/tests/integration/test_a05.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/server/, src/apps/web/src/base/, src/packages/session-core/, src/tests/integration/test_a05.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: auth/邀请/加入、控制 WS、snapshot+增量、心跳/重连、按角色过滤和 redacted 序列；复用 HTTP command。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 令牌/command→role view、事件。
@@ -118,7 +118,7 @@
 - Dependencies: A07,A21
 - Objective: 恢复 V3 的文件导入能力。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/DEPLOYMENT.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/script-compiler/, src/apps/server/, src/apps/web/src/base/, src/tests/integration/test_a06.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/script-compiler/, src/apps/server/, src/apps/web/src/base/, src/tests/integration/test_a06.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: PDF 文本与页索引、PPTX 页和备注提取；校验30MB/MIME/zip bomb；文本手录不阻塞；PPTX 无法渲染提示转 PDF。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不得阻塞 M4。
 - 输入与输出: 真实 PDF/PPTX→页、文本、来源。
@@ -138,7 +138,7 @@
 - Dependencies: A02
 - Objective: 无 AI Key 的合法计划生成。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/script-compiler/, src/apps/server/, src/tests/unit/test_a07.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/script-compiler/, src/apps/server/, src/tests/unit/test_a07.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 手录成员/段/claim/依赖/full；单位计数、预算校验、DAG、审核后不可变 revision；预留 variants。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 草稿→PlanRevision 或错误。
@@ -158,7 +158,7 @@
 - Dependencies: A06,A07,A21
 - Objective: 恢复 V3 智能编译能力。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/ARCHITECTURE.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/script-compiler/, src/packages/providers/, src/apps/server/, src/tests/integration/test_a07_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/script-compiler/, src/packages/providers/, src/apps/server/, src/tests/integration/test_a07_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 授权后文本 LLM 返回 schema 草案，标证据，验证后人工审核；本地规则/手录 fallback。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不得阻塞 M4。
 - 输入与输出: 授权讲稿/PPT文本→DraftPlan。
@@ -178,7 +178,7 @@
 - Dependencies: A07,A12
 - Objective: 可供算法选择的真实压缩稿。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/script-compiler/, src/apps/web/src/base/, src/apps/server/, src/tests/unit/test_a08.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/script-compiler/, src/apps/web/src/base/, src/apps/server/, src/tests/unit/test_a08.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 手工录入 short/minimal/skip，显示 diff，人工审核必讲/数字/依赖；在下一会话冻结；仅未来段可切换。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: full/候选→approved variants。
@@ -198,7 +198,7 @@
 - Dependencies: A08,A07.1
 - Objective: 多版本智能生成而非套壳。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/UX_SPEC.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/script-compiler/, src/packages/providers/, src/apps/web/src/base/, src/tests/integration/test_a08_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/script-compiler/, src/packages/providers/, src/apps/web/src/base/, src/tests/integration/test_a08_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 生成 full/short/minimal/skip 候选，提示 claim映射/时长与差异，必讲与关键数字人工审。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不得阻塞 M4。
 - 输入与输出: full+目标→draft variants。
@@ -218,7 +218,7 @@
 - Dependencies: A05,A20
 - Objective: 真实语音转录而非 mock。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/ARCHITECTURE.md；docs/DEPLOYMENT.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/providers/, src/apps/server/, src/apps/web/src/base/, src/scripts/setup_models.py, src/tests/integration/test_a09.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/providers/, src/apps/server/, src/apps/web/src/base/, src/scripts/setup_models.py, src/tests/integration/test_a09.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: AudioWorklet 16k PCM/100ms，独立音频 WS/有界队列、RMS VAD；本地 sherpa 模型、partial/final 去重/epoch，记录 gap 与健康；真实模型许可。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 麦克风 PCM→真实 TranscriptChunk。
@@ -238,7 +238,7 @@
 - Dependencies: A07,A09
 - Objective: 自动定位与证据独立。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/providers/, src/packages/session-core/, src/apps/server/, src/tests/unit/test_a10.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/providers/, src/packages/session-core/, src/apps/server/, src/tests/unit/test_a10.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 按局部/全局窗口、lexical 打分、稳定/阈值实现；光标与 coverage 分离；跳段/回讲/脱稿及手动接管。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: final+context→Observation→Core event。
@@ -258,7 +258,7 @@
 - Dependencies: A10
 - Objective: 可靠交接并允许未知。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/providers/, src/packages/session-core/, src/apps/server/, src/tests/unit/test_a11.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/providers/, src/packages/session-core/, src/apps/server/, src/tests/unit/test_a11.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 姓名/串场/顺序/页/段匹配，多证据切换、10s unknown、手动锁5s。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: final+context→IdentityObservation→speaker event。
@@ -278,7 +278,7 @@
 - Dependencies: A10,A11
 - Objective: 真实内容驱动预测。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/scheduler/, src/apps/server/, src/apps/web/src/base/, src/tests/unit/test_a12.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/scheduler/, src/apps/server/, src/apps/web/src/base/, src/tests/unit/test_a12.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 按语种单位、VAD、EMA α.25、pause prior，动态2s更新与区间，告警 hysteresis；最低时长不可知则 null。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: snapshot+final→Eta。
@@ -298,7 +298,7 @@
 - Dependencies: A08,A12
 - Objective: 在预算内最小信息损失。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/scheduler/, src/apps/server/, src/tests/unit/test_a13.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/scheduler/, src/apps/server/, src/tests/unit/test_a13.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 有界枚举/branch-bound，mandatory、requires、锁定段、min budget/舒适速率约束；字典序目标，分配 slack，区分 INFEASIBLE/UNKNOWN。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: snapshot+plan+ETA→ScheduleResult。
@@ -318,7 +318,7 @@
 - Dependencies: A13,A14.1
 - Objective: 让调度真实生效但不自动改稿。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/session-core/, src/apps/server/, src/apps/web/src/base/, src/tests/integration/test_a14.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/session-core/, src/apps/server/, src/apps/web/src/base/, src/tests/integration/test_a14.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 自动风险/主持请求触发；绑定 plan/state_rev/expiry；HOST及受影响成员 ACK；重验约束；提交 schedule.applied；撤回/拒绝。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: ScheduleResult→Proposal→命令→event。
@@ -338,7 +338,7 @@
 - Dependencies: A05
 - Objective: 先打通人工调度。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/session-core/, src/apps/server/, src/apps/web/src/base/, src/tests/integration/test_a14_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/session-core/, src/apps/server/, src/apps/web/src/base/, src/tests/integration/test_a14_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: HOST 手动调整未来成员预算，验证总预算/min，成员确认，同一 Proposal/ACK 通路。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: manual budget→proposal→schedule.applied。
@@ -358,7 +358,7 @@
 - Dependencies: A04,A07
 - Objective: 单人可手工准备真实演讲。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/web/src/, src/apps/server/, src/tests/e2e/test_a15.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/web/src/, src/apps/server/, src/tests/e2e/test_a15.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 本机 HTTP 项目/计划草案 API，成员/段落/论点/时间预算/审核冻结；错误定位；先不做 PPT。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 用户手录→plan revision/session READY。
@@ -378,7 +378,7 @@
 - Dependencies: A06,A07.1,A08.1
 - Objective: PPT/文本与候选版本一体化。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a15_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a15_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 导入/逐页关联、成员授权的草案编辑与版本冲突提示、差异审核；冻结版不可改。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不得阻塞 M4。
 - 输入与输出: 文件/草案→新revision。
@@ -409,6 +409,26 @@
 - 交付物: 主持快速入口、后端事务、权限和浏览器验收记录。
 - 后续关联任务: A21。
 
+### [x] A15.3 · 快速试讲音频文件测试 （可选）
+- Task ID: A15.3
+- Owner: A
+- Priority: P1
+- Stage: M5
+- Status: DONE
+- Dependencies: A15.2
+- Objective: 在快速试讲页面直接用本地录音测试识别、计时和复盘。
+- 必读文档: AGENTS.md；docs/CONTRACTS.md；docs/TESTING.md；README.md。
+- 允许修改的文件: src/apps/web/、src/apps/server/rehearsal/audio.py、src/tests/e2e/、README.md、docs/TASK_INDEX.md、TODO.md、PROGRESS.md。
+- 实现要求: 用户同意后以原速将所选 WAV/MP3 经现有 PCM 连接送本地识别，结束时提交最后一段，复盘标出文件来源。
+- 设计约束: 复用主持权限和音频同意，保持共享契约，文件测试不保存原音，不计为物理麦克风验收。
+- 输入与输出: 授权的 WAV/MP3→现场转录、带文件输入标识的复盘。
+- 异常处理: 无法解码、超限、停止、断流时提供反馈，允许重试并继续试讲计时。
+- 测试命令: `python -m pytest src/tests -q`；`python src/scripts/validate_bundle.py`；`npm --prefix src/apps/web run build`。
+- 验收标准: 浏览器正常入口选择录音并走真实模型，现场和复盘有转录，无需麦克风和原音落盘；无效文件可重试。
+- 失败后的备选方案: 继续计时，选择其他文件或改用麦克风。
+- 交付物: 快速试讲入口、复盘来源标记和浏览器验收记录。
+- 后续关联任务: A21。
+
 ### [x] A16 · 基础本机主控与成员视图
 - Task ID: A16
 - Owner: A
@@ -418,7 +438,7 @@
 - Dependencies: A15,A03
 - Objective: 单端完整手动运行。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a16.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a16.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 本机主持端通过 HTTP command/快照，计时、开始/暂停/结束、选择发言人/段落；成员基础只读视图；无多人依赖。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 计划→RUNNING→ENDED。
@@ -438,7 +458,7 @@
 - Dependencies: A05,A14.1
 - Objective: 将本机基础视图联网。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a16_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a16_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 角色加入、快照/实时变化、成员确认、离线缓存和估计计时；公开/私密隔离。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: role view/command→实时UI。
@@ -458,7 +478,7 @@
 - Dependencies: A16.1,A14,A12
 - Objective: 完整正式/排练操作闭环。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a16_2.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a16_2.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 显示真实 transcript/光标、预算/区间/置信、单提示、确认差异与节约、手动接管。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: role views/ETA→界面与确认命令。
@@ -478,7 +498,7 @@
 - Dependencies: A05
 - Objective: 真实角色隔离。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a17.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a17.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 独立显示路由与白名单 PublicView，M1 仅公共标题/页码；HOST 翻页。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: slide.set→public page。
@@ -498,7 +518,7 @@
 - Dependencies: A06,A17
 - Objective: 在公共页面显示真实幻灯片。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a17_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/base/, src/apps/server/, src/tests/e2e/test_a17_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: PDF.js逐页渲染/授权公开资源，页码同步；PPTX不保证动画，用户转PDF。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不得阻塞 M4。
 - 输入与输出: 页资产→公开投影。
@@ -518,7 +538,7 @@
 - Dependencies: A14,A16.2,A04
 - Objective: 完整事件证据闭环。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/TESTING.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/server/, src/apps/web/src/base/, src/packages/session-core/, src/tests/integration/test_a18.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/server/, src/apps/web/src/base/, src/packages/session-core/, src/tests/integration/test_a18.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 按 seq replay，显示时间、身份、转录、coverage/干预；JSON/文本导出，媒体索引可空。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 事件流→ReplayBundle/report。
@@ -538,7 +558,7 @@
 - Dependencies: A02,A09,A10,A11
 - Objective: 移除增强不影响主干。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/EXTENSIONS.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
-- 允许修改的文件: src/packages/providers/, src/apps/server/, src/apps/web/src/base/, .env.example, src/tests/integration/test_a19.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/packages/providers/, src/apps/server/, src/apps/web/src/base/, .env.example, src/tests/integration/test_a19.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 静态映射、健康状态、依赖注入、超时退回 basic；无动态插件框架。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 配置/provider→READY/FAILED+baseline。
@@ -558,7 +578,7 @@
 - Dependencies: A05
 - Objective: 采音前满足隐私安全。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/DEPLOYMENT.md；docs/FAILURE_POLICY.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/server/, src/apps/web/src/base/, src/packages/session-core/, .env.example, src/tests/integration/test_a20.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/server/, src/apps/web/src/base/, src/packages/session-core/, .env.example, src/tests/integration/test_a20.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 同意状态/撤销、录音默认关、token/Origin/上传约束、导出/删除、秘密隔离；未经同意拒绝 audio WS。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 授权/删除命令→受控状态/删除证据。
@@ -578,7 +598,7 @@
 - Dependencies: A18,A19,A20,A17,A16.2,A14,A13,A12,A05,A15.2
 - Objective: 主导者独立真实完整 MVP。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/MVP.md；docs/TESTING.md；docs/DEPLOYMENT.md；docs/FAILURE_POLICY.md; product/README.md 对应功能。
-- 允许修改的文件: README.md, src/README.md, product/README.md, src/scripts/, src/tests/, docs/DEPLOYMENT.md, product/demo.md, src/tests/e2e/test_a21.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: README.md, src/README.md, product/README.md, src/scripts/, src/tests/, docs/DEPLOYMENT.md, product/demo.md, src/tests/e2e/test_a21.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 全增强关闭，从干净环境部署；真实 ASR、真实两台以上设备、4终端、超时自动提案确认、断线与手动、复盘；收集量化与许可证据；最终发布 G6 另核。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；A 独立闭环，基础实现先于增强。不扩大至 M5/M6。
 - 输入与输出: 真实设备/材料→报告、可复现运行。
@@ -597,11 +617,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A02
 - Objective: 离开主干独立评估。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/TESTING.md；docs/TEAM.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/fixtures/b/, src/tests/unit/test_b01.py, src/scripts/evaluate.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/fixtures/b/, src/tests/unit/test_b01.py, src/scripts/evaluate.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 采集同意语料，session split、标注、评估 CLI 与基线接口；私有音频不提交。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: fixtures/私有标注→评估报告。
@@ -617,11 +637,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A02,B01
 - Objective: 身份辅助且未知拒识。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/TESTING.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b02.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b02.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 预训练 embedding、本地自愿录20–40s，候选 cosine 与阈值开发集校准；未知拒识、删除。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 真实语音→候选 score。
@@ -637,11 +657,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A02,B01
 - Objective: 提升改写与脱稿恢复。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b03.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b03.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 多语 embedding 候选检索+局部/全局与时序，使用同一 Observation；只读 context。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: final+context→candidates/score。
@@ -657,11 +677,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: B02,B03
 - Objective: 提高自动交接准确性。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/CONTRACTS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b04.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b04.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 融合自我介绍、语义、声纹、页/顺序；unknown、时序阈值，校准权重；不直接换人。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: observations→IdentityObservation。
@@ -677,11 +697,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: B03
 - Objective: 识别同义改写、重复、回讲。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b05.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b05.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 候选覆盖证据/否定数字校验、语义改写和重复；输出 Observation 由Core提交。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: final+claim→coverage suggestion。
@@ -697,11 +717,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: B01,B02,B03,B04,B05
 - Objective: 量化增强真实价值。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/TESTING.md；docs/TEAM.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b06.py, src/tests/fixtures/b/；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b06.py, src/tests/fixtures/b/；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 冻结阈值，比较 baseline/semantic/voice，报告准确率覆盖率延迟误切、错误案例；真实留出。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 标注+providers→报告。
@@ -717,11 +737,11 @@
 - Owner: B
 - Priority: P1
 - Stage: M5
-- Status: TODO
+- Status: BLOCKED
 - Dependencies: A19,B04,B05,B06
 - Objective: 可选增强不影响基础。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/ARCHITECTURE.md；docs/CONTRACTS.md；docs/TEAM.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/integration/test_b07.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/integration/test_b07.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: ProviderMeta、feature flag、固定接口与超时，提交 A 审核的接线建议（A 改共享 composition root）。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: provider→只读观察/回退。
@@ -741,7 +761,7 @@
 - Dependencies: B03
 - Objective: 改善专业词，不阻塞主干。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b08.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b08.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 词典可选适配、语种分开统计；比较前后 CER/WER。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 术语+final→候选增强。
@@ -761,7 +781,7 @@
 - Dependencies: B05
 - Objective: 以证据生成分析建议。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/BUSINESS_LOGIC.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b09.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/perception/, src/tests/unit/test_b09.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 重复/覆盖证据、可选授权LLM 复盘，引用时间和claim；不重写计划。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: ReplayBundle→建议。
@@ -784,7 +804,7 @@
 - Dependencies: A02
 - Objective: 独立构建专业 UI。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/TEAM.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, product/ui/, src/tests/e2e/test_c01.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, product/ui/, src/tests/e2e/test_c01.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 设计 tokens/组件/角色/状态，独立 fixture dev route（无服务器）；模拟横幅；不改基础路由。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: fixture→交互预览。
@@ -804,7 +824,7 @@
 - Dependencies: A02,C01
 - Objective: 把算法转化为低干扰体验。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/enhanced/, product/ui/, src/tests/e2e/test_c02.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/enhanced/, product/ui/, src/tests/e2e/test_c02.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 专业布局、时间/进度/单提示、提案差异和操作、角色 selectors/commands；独立 fixture 预览。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: role DTO→UI/commands。
@@ -824,7 +844,7 @@
 - Dependencies: A02,C01
 - Objective: 可操作复盘工作站。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/UX_SPEC.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, src/tests/e2e/test_c03.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, src/tests/e2e/test_c03.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 事件轨/成员/转录/页/ETA/干预，缩放拖动定位证据；可选音频波形，缺音轨标示。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: ReplayBundle→交互时间轴。
@@ -844,7 +864,7 @@
 - Dependencies: C03
 - Objective: 多轮改进可追溯。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/BUSINESS_LOGIC.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, src/tests/e2e/test_c04.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, src/tests/e2e/test_c04.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 按 claim ID/显式映射对齐两次会话，比较时间/漏讲/重复；差异跳证据。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 两 ReplayBundle→comparison。
@@ -864,7 +884,7 @@
 - Dependencies: A02
 - Objective: 独立训练支线。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c05.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c05.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 独立问答状态机，材料证据、分配、计时、追问；LLM 可选/人工题 fallback；正式禁代答。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: plan/问题→练习事件/报告。
@@ -884,7 +904,7 @@
 - Dependencies: A02,C03
 - Objective: 模拟真实意外并复盘。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/TESTING.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c06.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c06.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 独立 simulation session，注入超时/换序/断线/漏页，复用 replay/调度公开接口。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 模拟事件→模拟复盘。
@@ -904,7 +924,7 @@
 - Dependencies: A02
 - Objective: 真实观众互动。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c07.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c07.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 公开 join、反馈绑定页/时间，限速去重；后台聚合，不打断正式演讲。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: PublicView/反馈→自有事件。
@@ -924,7 +944,7 @@
 - Dependencies: A02
 - Objective: 实际原生页码联动。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c08.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c08.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 验证实际 PowerPoint 平台，SlideProvider 读取/遥控页码，Core确认；A审批新适配器。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 真实PPT事件→slide proposal。
@@ -944,7 +964,7 @@
 - Dependencies: A02
 - Objective: 低延迟原文及可选译文。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c09.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c09.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 订阅 final，授权公开字幕；译文异步、术语词典，失败不阻塞。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: final→caption event。
@@ -964,7 +984,7 @@
 - Dependencies: A02
 - Objective: 明确两种独立能力的边界。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/unit/test_c10.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/unit/test_c10.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 建立独立入口/flag/fixture，分别选择 C10.1 或 .2；不提前造全套基础设施。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: plan/fixture→隔离支线视图。
@@ -984,7 +1004,7 @@
 - Dependencies: C10
 - Objective: 异步录制与虚拟时间线。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c10_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c10_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 片段录制/索引、组合顺序和模拟前序延时；标 simulation。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 独立片段→虚拟 replay。
@@ -1004,7 +1024,7 @@
 - Dependencies: C10,A14
 - Objective: 未来段落改派。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md；docs/BUSINESS_LOGIC.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c10_2.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c10_2.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 提出未来改派与新串场审核，契约变更由A批准；检查依赖、预算与成员同意。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 缺席+plan→迁移提案。
@@ -1024,7 +1044,7 @@
 - Dependencies: A02
 - Objective: 划分 CueSink 与 MediaStore。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/unit/test_c11.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/unit/test_c11.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 定义独立配置与预览，任选 C11.1/.2；不引入硬件依赖。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: fixture→隔离入口。
@@ -1044,7 +1064,7 @@
 - Dependencies: C11
 - Objective: 可穿戴/横屏/独立提示。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/UX_SPEC.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c11_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/e2e/test_c11_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: CueSink 与权限、10s节流，手机横屏或实际穿戴；不自动确认。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: cue→个人提示。
@@ -1064,7 +1084,7 @@
 - Dependencies: C11,C03
 - Objective: 多媒体同步复盘。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c11_2.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c11_2.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: source clock offset、媒体索引、双轨/录屏对齐；许可与录音开关。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 媒体+时钟→同步轨。
@@ -1084,7 +1104,7 @@
 - Dependencies: A02
 - Objective: 限定 Hybrid 与 Export 的独立范围。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/unit/test_c12.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/unit/test_c12.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 独立 flag、fixture 与 adapter seam，任选子项。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: fixture→隔离入口。
@@ -1104,7 +1124,7 @@
 - Dependencies: C12,A09
 - Objective: 远程音源与时钟。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/CONTRACTS.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c12_1.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c12_1.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 多 source_id、偏差/重复语音处理，真实远程和模拟延迟验证；新协议A审批。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: 独立音源→时间对齐 observations。
@@ -1124,7 +1144,7 @@
 - Dependencies: C12,A18
 - Objective: 标准导出和第三方适配。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/EXTENSIONS.md；docs/DEPLOYMENT.md; product/README.md 对应功能。
-- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c12_2.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/plugins/experience/, src/apps/web/src/enhanced/, src/tests/integration/test_c12_2.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: SRT/VTT/JSON/稿件修订输出；第三方明确授权后连接，不承诺校园API。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: ReplayBundle→导出文件。
@@ -1144,7 +1164,7 @@
 - Dependencies: A19,C02,C03
 - Objective: 确保 UI 增强不是硬依赖。
 - 必读文档: AGENTS.md；docs/MVP.md；docs/UX_SPEC.md；docs/TEAM.md；docs/EXTENSIONS.md; product/README.md 对应功能。
-- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, src/tests/e2e/test_c13.py；仅本任务的 TODO/PROGRESS/报告。共享契约/根配置变更须 A 审核。
+- 允许修改的文件: src/apps/web/src/enhanced/, src/plugins/experience/, src/tests/e2e/test_c13.py；仅本任务的报告，TODO/PROGRESS 由 A 维护。共享契约/根配置变更须 A 审核。
 - 实现要求: 独立组件/route 接公开DTO，A审批基础路由接线；测试禁用/错误回基础；只检查所选功能。
 - 设计约束: 遵守 CONTRACTS 的类型/权限和 FAILURE_POLICY；只读 Core、fixture 独立测试、增强默认关闭，不改其他成员路径。不得阻塞 M4。
 - 输入与输出: fixture+真实DTO→增强UI。

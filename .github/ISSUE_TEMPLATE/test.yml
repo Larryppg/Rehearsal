@@ -1,0 +1,25 @@
+name: 测试与验收
+description: 补充自动化测试、真实设备验收或算法对照
+title: "[测试] "
+labels: ["type:test"]
+body:
+  - type: textarea
+    id: target
+    attributes:
+      label: 覆盖目标及关联任务
+      description: 提供关联 Issue、阶段、角色和要验证的具体行为。
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: 环境、测试命令、数据来源与通过标准
+      description: 区分合成、脱敏及经同意的数据。真实录音、声纹、私人讲稿与日志保存在获准的本地位置。
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: 失败后的退路与交付证据
+    validations:
+      required: true

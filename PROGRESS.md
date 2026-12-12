@@ -44,6 +44,13 @@
 
 - 最终回归为 76 passed，生产构建、工程包校验和 Node 22.23.5 类型检查均退出 0。最终公开录音浏览器复测退出 0，2 个中文和 2 个英文 final，1 次自动论点覆盖，0 音频缺口和 0 原音落盘。公开录音离线结果与浏览器报告保留在 `data/reports/`，统计见 A 主线验证。
 
+## 2026-12-07 · Windows 工作台启动入口
+
+- 根目录新增 `START.bat` 和 `STOP.bat`，README 首节记录登录、创建讲稿、开始排练、复盘和改用其他端口的步骤。沿用 FastAPI 提供 Vite 生产构建与 API 的单端口结构。Windows 11、Python 3.13.2、Node 24.14.0、npm 11.9.0 上验证。
+- 实际运行 `START.bat`，8000 已有监听并返回另一服务的健康响应，脚本提示改用 8010（退出 1）。`START.bat 8010` 成功（退出 0），重复启动复用原实例。`STOP.bat` 和重复停止均退出 0，确认只关闭 8010，8000 的监听进程及健康响应保持正常。重新启动后正式入口 `http://127.0.0.1:8010/` 使用默认数据目录运行，日志在 `data/windows-launcher/server.log`。
+- 有界面 Edge 通过正式入口用独立的本机 SQLite 数据执行主持登录、创建项目、审核及冻结讲稿、开始／暂停／继续／结束排练、查看复盘和下载脱敏 JSON（退出 0）。确认会话来源为 `REAL`、真实写入 SQLite，未启用麦克风，未使用 fixtures。测试库位于 `data/windows-launcher/product-smoke/`。
+- 前端生产构建和 `pip check` 退出 0。无界面 Edge 首轮回归为 75 通过、1 个预算界面用例超时。随后以 `python -m pytest src/tests --headed --browser-channel msedge -q` 复跑，76 项全部通过（退出 0）。本轮范围为启动和手动排练，现场语音验收状态沿用 A21 记录。
+
 ## 2026-12-08 · A15.2 快速试讲
 
 - A 领取 P0 快速试讲。主持首页提供单段原稿入口，后端复用版本校验、Session Core 和复盘。
@@ -55,3 +62,17 @@
 
 - 复用原先 AISHELL-1 与 LibriSpeech 的 4 段公开录音，在本机 8010 经快速试讲入口及 Chromium 虚拟麦克风完成回放，验收脚本退出 0。开麦时两种语言均实际显示在现场转录区。4 条最终转录全部在同一次复盘的语音列表逐条核对，中文 2 条、英文 2 条。音频缺口 0 次，原音落盘 0 份。
 - 复测材料位于 `data/public-asr/quick-rehearsal-bilingual.wav`（39.049 秒）和同目录 `quick-rehearsal-script.txt`，详情见 `data/reports/quick-rehearsal-public-audio.json` 及 [A 主线验证](docs/A_VERIFICATION.md)。物理麦克风与现场验收独立保留待测状态。
+
+## 2026-12-08 · A15.3 快速试讲音频文件测试
+
+- A 领取 A15.3，使用户可在浏览器里选择授权录音，直接走本地模型和复盘。
+- 快速试讲接受 WAV 和 MP3（50 MB、10 分钟以内）。浏览器解码后按原速通过现有 PCM 通道送本地模型，复盘标记「测试音频文件」，服务不保存这类输入的原音。沿用现有主持权限与音频同意。
+- Windows 本地 Edge 实测退出 0。39.049 秒公开 WAV 在现场显示中英文，复盘中文、英文各 2 条定稿，麦克风请求、音频缺口、原音保存均为 0。将另一段公开样本编码为 MP3 后也走通复盘。报告位于 `data/reports/quick-audio-file-check.json`，WAV 复盘截图位于 `data/reports/quick-audio-file-replay.png`。这两次使用真实识别引擎和录音文件，物理麦克风和多人现场验收仍待完成。
+- `npm --prefix src/apps/web run build` 和 `python src/scripts/validate_bundle.py` 均退出 0。快速试讲浏览器回归覆盖损坏文件重试、无需麦克风和短于一个 PCM 包的文件定稿。该回归用测试识别适配器断言实际 PCM 和复盘链路。
+- A15.3 DONE。独立运行 `python -m pytest src/tests/e2e/test_a15_2.py --browser-channel msedge -q`，2 项通过，退出 0。全量 `python -m pytest src/tests --browser-channel msedge -q` 在有界面和无界面 Edge 上均为 79 项通过、A16.2 多人预算输入 1 项超时，退出 1。在 `6950f55` 的独立前端构建上复现该用例同一超时。
+
+## 2026-12-12 · GitHub 首发核验
+
+- 发布基准为整合 B 模块后的 1a85517。包含 Windows 启动入口和 A15.3 的本地交付。根据 [B 交接记录](HANDOFF.md) 同步 B01–B07 的 BLOCKED 快照，保留真实语料、模型及集成验收条件。
+- Windows、Python 3.13.2、Node 24.14.0、Chromium。npm ci、前端生产构建、工程包校验和 Issue 导入器模拟回归退出 0。全量首次运行 118 项通过，A16.2 因 Windows 默认编码误读 UTF-8 中的测试成员名而超时。测试辅助函数显式读取 UTF-8 后，A16.2 单独复跑通过，python -m pytest src/tests -q 全量复跑 119 项通过，退出 0。
+- 本轮证据覆盖自动化测试和本地浏览器回环。真实团队现场、物理麦克风与 M4 量化门槛沿用 A21 的待验状态。原始音频、权重和本机配置留在测试环境。

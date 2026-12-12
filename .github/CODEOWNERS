@@ -1,0 +1,23 @@
+# A manages shared code and integration. The last matching pattern wins.
+* @Larryppg
+/.github/ @Larryppg
+/AGENTS.md @Larryppg
+/TODO.md @Larryppg
+/PROGRESS.md @Larryppg
+/src/packages/ @Larryppg
+/src/apps/server/ @Larryppg
+/src/apps/web/src/base/ @Larryppg
+/src/apps/web/src/main.tsx @Larryppg
+/src/apps/web/package*.json @Larryppg
+
+# B: activate specific rules after the B account accepts repository write access.
+# /src/plugins/perception/ @B_ACCOUNT
+# /src/tests/fixtures/b/ @B_ACCOUNT
+# /src/tests/**/test_b*.py @B_ACCOUNT
+# /src/scripts/evaluate.py @B_ACCOUNT
+
+# C: activate specific rules after the C account accepts repository write access.
+# /src/apps/web/src/enhanced/ @C_ACCOUNT
+# /src/plugins/experience/ @C_ACCOUNT
+# /product/ui/ @C_ACCOUNT
+# /src/tests/**/test_c*.py @C_ACCOUNT

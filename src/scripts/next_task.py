@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Read-only task selector. TODO.md is the sole status authority."""
+"""Read-only task selector for the local TODO.md snapshot."""
 from pathlib import Path
 import argparse
 import re
 
 root = Path(__file__).resolve().parents[2]
-parser = argparse.ArgumentParser(description='List ready tasks or inspect one task and its prerequisites; never changes TODO.')
+parser = argparse.ArgumentParser(description='Inspect local task readiness and prerequisites; verify current status on GitHub.')
 parser.add_argument('--owner', choices=['A','B','C','all'], default='A')
 parser.add_argument('--max-stage', choices=[f'M{i}' for i in range(7)], default='M4')
 parser.add_argument('--id', help='Inspect one stable task ID')
@@ -45,4 +45,4 @@ else:
     if not ready:
         unfinished=[tid for tid in selected if tasks[tid][1]['Status']=='TODO']
         for tid in unfinished:print(f'  waiting {tid}: '+', '.join(not_done(tid)))
-    print('Read-only: claim via TODO.md + PROGRESS.md, obey ownership and AGENTS.md.')
+    print('Read-only local snapshot: verify current Issues and claim through A, per AGENTS.md.')

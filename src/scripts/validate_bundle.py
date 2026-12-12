@@ -95,7 +95,7 @@ sc=read_json(FIX/'scheduler_cases.json')
 require(sc['source']=='SIMULATION' and len(sc['cases'])==20 and len({x['id'] for x in sc['cases']})==20,'scheduler case inventory')
 print('PASS fixture semantics: budget/claim DAG, sample replay, 3 ETA arithmetic cases; 20 scheduler vectors inventoried (run test_a13.py to execute them)')
 
-# Read the sole authoritative task status file; no duplicate state store.
+# Validate the checked-in task catalog and its status snapshot.
 text=(ROOT/'TODO.md').read_text(encoding='utf-8')
 tasks={}
 required=['Task ID','Owner','Priority','Stage','Status','Dependencies','Objective','必读文档','允许修改的文件','实现要求','设计约束','输入与输出','异常处理','测试命令','验收标准','失败后的备选方案','交付物','后续关联任务']

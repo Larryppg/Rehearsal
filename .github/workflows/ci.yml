@@ -1,13 +1,22 @@
 name: Rehearsal CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 
 jobs:
   test:
+    name: Rehearsal tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -16,9 +25,19 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: src/apps/web/package-lock.json
-      - run: python -m pip install -r src/apps/server/requirements-dev.txt
-      - run: npm --prefix src/apps/web ci
-      - run: npm --prefix src/apps/web run build
-      - run: python src/scripts/validate_bundle.py
-      - run: python -m playwright install --with-deps chromium
-      - run: python -m pytest src/tests -q
+      - name: Install locked server dependencies
+        run: python -m pip install -r src/apps/server/requirements-dev.txt
+      - name: Check server dependencies
+        run: python -m pip check
+      - name: Install locked web dependencies
+        run: npm --prefix src/apps/web ci
+      - name: Type-check and build web app
+        run: npm --prefix src/apps/web run build
+      - name: Validate task specifications, contracts and fixtures
+        run: python src/scripts/validate_bundle.py
+      - name: Check GitHub task catalog
+        run: python src/scripts/import_github_issues.py
+      - name: Install Chromium for end-to-end tests
+        run: python -m playwright install --with-deps chromium
+      - name: Run repository tests
+        run: python -m pytest src/tests -q
